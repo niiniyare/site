@@ -16,7 +16,7 @@ export function SimplePage({ eyebrow, title, summary, note, children }: {
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className={cn(headingClass, "mt-4 max-w-2xl")}>{title}</h1>
         <p className="mt-5 max-w-2xl text-base leading-7 text-slate-700 sm:text-[1.0625rem]">{summary}</p>
-        {note && <p className="mt-6 max-w-xl rounded-card border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{note}</p>}
+        {note && <p className="mt-6 max-w-xl rounded-card border border-warn/30 bg-warn/8 p-4 text-sm font-semibold text-ink">{note}</p>}
         {children}
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href="/" className={buttonClass("navy")}>Back to home</Link>
