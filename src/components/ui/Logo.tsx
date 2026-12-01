@@ -1,19 +1,32 @@
+import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-export function Logo({ className }: { className?: string }) {
+const variants = {
+  /** Navy "Awo" wordmark, no "Systems" line — stays legible at header height (~28px). */
+  header: { src: "/brand/logo-header.png", width: 350, height: 115 },
+  /** Full navy "Awo Systems" lockup, for surfaces with more vertical room. */
+  light: { src: "/brand/logo-light.png", width: 480, height: 200 },
+  /** White-on-transparent lockup, for navy/dark surfaces. */
+  dark: { src: "/brand/logo-dark.png", width: 480, height: 174 },
+} as const;
+
+export function Logo({ variant = "header", className, height = 28 }: {
+  variant?: keyof typeof variants;
+  className?: string;
+  height?: number;
+}) {
+  const { src, width, height: naturalHeight } = variants[variant];
   return (
-    <Link href="/" className={cn("inline-flex items-center gap-1.5", className)} aria-label={`${site.name} home`}>
-      <svg viewBox="0 0 36 36" className="size-6 shrink-0" aria-hidden>
-        <rect width="36" height="36" rx="9" fill="#4338ca" />
-        <g fill="#fff">
-          <rect x="8" y="9" width="20" height="5" rx="2.5" />
-          <rect x="15.5" y="16" width="5" height="12" rx="2.5" />
-          <circle cx="26" cy="24.5" r="3" opacity="0.6" />
-        </g>
-      </svg>
-      <span className="text-[0.9375rem] font-bold tracking-tight text-ink">{site.name}</span>
+    <Link href="/" className={cn("inline-flex shrink-0 items-center", className)} aria-label="Awo Systems home">
+      <Image
+        src={src}
+        width={width}
+        height={naturalHeight}
+        alt="Awo Systems"
+        priority
+        style={{ height, width: "auto" }}
+      />
     </Link>
   );
 }
