@@ -9,8 +9,8 @@ import { footerColumns, legalLinks } from "@/content/navigation";
 import { cn } from "@/lib/cn";
 import { ShareRow } from "./ShareRow";
 
-const linkClass = "inline-block py-1 transition-colors hover:text-sky-300";
-const iconTile = "grid size-8 shrink-0 place-items-center rounded-md border border-white/12 bg-white/5 text-sky-200";
+const linkClass = "inline-block py-1 transition-colors hover:text-cyan";
+const iconTile = "grid size-8 shrink-0 place-items-center rounded-md border border-white/12 bg-white/5 text-cyan";
 
 /** Closing call to action followed by the site footer, on one navy surface. */
 export function Footer() {
@@ -25,23 +25,24 @@ export function Footer() {
       <div className={container}>
         <div className="flex flex-col gap-6 border-b border-white/12 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
           <div>
-            <Eyebrow light>Start with one connected system</Eyebrow>
-            <h2 className="mt-3 max-w-xl text-[1.625rem] leading-tight font-semibold tracking-[-0.015em] text-white sm:text-[1.875rem]">
-              Sales, stock, money and branches, kept clearly in one place.
+            <Eyebrow light>{site.tagline}</Eyebrow>
+            <h2 className="mt-3 max-w-xl text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-white sm:text-[1.875rem]">
+              One connected system. Less effort. Greater clarity.
             </h2>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-            <TrialLink className={buttonClass("white")}>Try for free <ArrowRight className="size-4" aria-hidden /></TrialLink>
+            <TrialLink className={buttonClass("white")}>Book a demo <ArrowRight className="size-4" aria-hidden /></TrialLink>
             <ContactLink topic="sales" className={buttonClass("ghostLight")}>Contact sales</ContactLink>
-            <SignInLink className="inline-flex h-11 items-center justify-center px-3 font-semibold text-white hover:text-sky-300">Sign in</SignInLink>
+            <SignInLink className="inline-flex h-11 items-center justify-center px-3 font-semibold text-white hover:text-cyan">Sign in</SignInLink>
           </div>
         </div>
 
         <div className="grid gap-10 py-12 xl:grid-cols-[minmax(0,26rem)_1fr]">
           <div>
-            <span className="inline-block rounded-md bg-white px-4 py-3"><Logo /></span>
+            <Logo variant="dark" height={32} />
             <p className="mt-5 max-w-sm leading-6">
-              Business software for shops, pharmacies, wholesalers and restaurants that want selling, stock and money to agree at the end of the day.
+              Business technology for organisations that operate across multiple departments,
+              locations, activities or subsidiaries, replacing fragmented systems with one.
             </p>
             <ul className="mt-5 space-y-3">
               {contacts.map(({ icon: Icon, text, href }) => (
@@ -52,7 +53,7 @@ export function Footer() {
               ))}
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {footerColumns.map((column) => (
               <nav key={column.title} aria-label={column.title}>
                 <h2 className="text-[0.6875rem] font-semibold tracking-[0.14em] text-white uppercase">{column.title}</h2>
@@ -69,7 +70,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 border-t border-white/12 py-7 md:flex-row md:items-center md:justify-between">
           <div className="flex gap-3">
             <span className={iconTile}><ShieldCheck className="size-4" aria-hidden /></span>
-            <p className="max-w-lg leading-6"><span className="block font-semibold text-white">Made for the daily close</span>Staff roles, branch records, payment types and daily reports, organised under one account.</p>
+            <p className="max-w-lg leading-6"><span className="block font-semibold text-white">Data ownership</span>The business keeps control of its data; roles and permissions govern who can see what.</p>
           </div>
           <ShareRow />
         </div>
