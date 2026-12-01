@@ -56,6 +56,18 @@
     0%, 100% { translate: 0 0; }
     50% { translate: -18px 22px; }
   }
+  @keyframes ribbon-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+
+/* Ribbon motif draw-in: each path is normalised to pathLength=1 so one
+   dasharray/offset pair works for every stroke regardless of its length. */
+.animate-ribbon-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ribbon-draw 0.9s ease-out forwards;
 }
 
 :root {
