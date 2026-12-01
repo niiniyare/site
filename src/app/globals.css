@@ -1,29 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  /* Awo Systems brand scale: sampled from the owner's logo files (see
+     docs/superpowers/specs/2026-12-01-awo-systems-rebrand-design.md). Royal
+     blue anchors the 700/950 shades that most existing brand-* utilities use,
+     so every pre-existing brand-700/brand-950 class resolves to the new
+     identity instead of the old indigo. */
+  --color-brand-50: #eaf2ff;
+  --color-brand-100: #d6e6ff;
+  --color-brand-200: #adccff;
+  --color-brand-300: #7fb0ff;
+  --color-brand-500: #0a5cff;
+  --color-brand-600: #0b4fd1;
+  --color-brand-700: #0a46b8;
+  --color-brand-800: #0a3a94;
+  --color-brand-900: #0a2d6e;
+  --color-brand-950: #0a2347;
 
-  --color-ink: #09122b;
-  --color-deep: #11123b;
-  --color-accent: #2563eb;
+  --color-ink: #0a2347;
+  --color-deep: #041029;
+  --color-accent: #0a5cff;
 
-  --radius-card: 0.75rem;
-  --radius-panel: 1rem;
+  --color-royal: #0a5cff;
+  --color-royal-pressed: #0b4fd1;
+  --color-cyan: #00c2ff;
+  --color-ok: #2db52a;
+  --color-ok-light: #7ed321;
+  --color-warn: #ff8a00;
+  --color-danger: #f2303f;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.03), 0 14px 34px -18px rgb(30 41 99 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 22px 44px -18px rgb(67 56 202 / 0.3);
-  --shadow-frame: 0 32px 70px -30px rgb(30 27 75 / 0.45);
+  --radius-card: 1.25rem;
+  --radius-panel: 1.5rem;
+  --radius-pill: 999px;
+  --radius-input: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(10 35 71 / 0.04), 0 14px 34px -18px rgb(10 35 71 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(10 35 71 / 0.06), 0 22px 44px -18px rgb(10 92 255 / 0.28);
+  --shadow-frame: 0 32px 70px -30px rgb(4 16 41 / 0.45);
 
   --animate-swap: swap 0.35s ease-out both;
   --animate-drop: drop 0.18s ease-out both;

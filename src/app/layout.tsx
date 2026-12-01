@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { ChatWidget } from "@/components/layout/ChatWidget";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description: site.description },
 };
 
-export const viewport: Viewport = { themeColor: "#1e1b4b" };
+export const viewport: Viewport = { themeColor: "#041029" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
