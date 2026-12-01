@@ -1,0 +1,79 @@
+import { Bell, ChevronDown, Search } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { Sidebar } from "./primitives";
+
+const cards = [
+  ["Sales revenue", "KSh 84,250", "+12% on last week", "M0 18 C10 6 18 22 28 12 S44 2 58 10"],
+  ["Credit sales", "KSh 5,140", "6 invoices", "M0 20 L20 18 L34 14 L46 10 L58 4"],
+  ["Owed to you", "KSh 18,900", "11 customers", "M0 12 C12 10 20 16 30 14 S46 8 58 9"],
+  ["Cost of goods", "KSh 64,820", "Sold today", "M0 16 C8 2 20 4 28 14 S46 24 58 12"],
+  ["Gross profit", "KSh 19,430", "+9% on last week", "M0 20 C10 18 16 4 28 8 S44 20 58 6"],
+  ["Expenses", "KSh 3,200", "Today", "M0 14 L14 14 L28 12 L42 13 L58 12"],
+  ["Net profit", "KSh 16,230", "+8% on last week", "M0 18 C12 20 18 6 30 10 S46 16 58 4"],
+  ["Net margin", "19.3%", "Sample figure", "M0 10 C10 14 20 8 30 12 S48 14 58 9"],
+] as const;
+
+const legend = [["Sales", "#0ea5e9"], ["Receipts", "#2563eb"], ["Expenses", "#e11d48"]] as const;
+
+/** The overview screen. All figures are invented sample data. */
+export function DashboardScreen() {
+  return (
+    <div className="flex h-full bg-[#f4f7fd] text-left text-slate-600">
+      <Sidebar active="Dashboard" className="flex" />
+
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3">
+        <div className="flex items-center gap-2 text-[10px]">
+          <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-ink">All shops <ChevronDown className="inline size-3" /></span>
+          <span className="flex w-64 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5"><Search className="size-3" />Search items, receipts, reports</span>
+          <span className="ml-auto rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-ink">+ Add new</span>
+          <span className="rounded-md bg-accent px-3 py-1.5 font-semibold text-white">Open till</span>
+          <Bell className="size-3.5" />
+        </div>
+        <div>
+          <p className="text-[15px] font-semibold text-ink">Good afternoon</p>
+          <p className="text-[9.5px]">Sample shop · today&apos;s figures</p>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {cards.map(([label, value, note, path], i) => (
+            <div key={label} className={cn("rounded-lg border p-2.5", i === 0 ? "border-ink bg-ink text-slate-300" : "border-slate-200 bg-white")}>
+              <p className="text-[9.5px]">{label}</p>
+              <div className="mt-1.5 flex items-center justify-between gap-1">
+                <p className={cn("text-[15px] font-semibold whitespace-nowrap", i === 0 ? "text-white" : "text-ink")}>{value}</p>
+                <svg viewBox="0 0 58 26" className="h-5 w-12 shrink-0"><path d={path} fill="none" stroke={i === 0 ? "#7dd3fc" : "#2563eb"} strokeWidth="1.5" /></svg>
+              </div>
+              <p className={cn("mt-1.5 text-[8.5px]", i === 0 ? "text-emerald-300" : "text-emerald-700")}>{note}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex min-h-0 flex-1 gap-2">
+          <div className="flex min-w-0 flex-[2.3] flex-col rounded-lg border border-slate-200 bg-white p-3">
+            <p className="text-[11px] font-semibold text-ink">Money over the week</p>
+            <p className="mt-1 flex gap-3 text-[9px]">
+              {legend.map(([name, colour]) => <span key={name} className="flex items-center gap-1"><span className="size-1.5 rounded-full" style={{ background: colour }} />{name}</span>)}
+            </p>
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="mt-2 min-h-0 w-full flex-1">
+              {[10, 40, 70, 100].map((y) => <line key={y} x1="0" x2="400" y1={y} y2={y} stroke="#e2e8f0" vectorEffect="non-scaling-stroke" />)}
+              <path d="M0 100 C30 100 42 24 72 24 S110 100 138 100 C160 100 170 42 205 42 S245 100 268 100 C300 100 330 70 360 76 S390 98 400 100 L400 110 L0 110 Z" fill="#2563eb" opacity="0.08" />
+              <path d="M0 100 C30 100 42 24 72 24 S110 100 138 100 C160 100 170 42 205 42 S245 100 268 100 C300 100 330 70 360 76 S390 98 400 100" fill="none" stroke="#0ea5e9" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <path d="M0 106 L400 106" stroke="#e11d48" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <p className="flex justify-between text-[8.5px]">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{d}</span>)}</p>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col rounded-lg border border-slate-200 bg-white p-3">
+            <p className="text-[11px] font-semibold text-ink">How customers paid</p>
+            <div className="relative mx-auto my-auto size-24">
+              <svg viewBox="0 0 42 42" className="size-full -rotate-90" fill="none" strokeWidth="5">
+                <circle cx="21" cy="21" r="16" stroke="#0ea5e9" />
+                <circle cx="21" cy="21" r="16" stroke="#2563eb" pathLength="100" strokeDasharray="73 100" />
+              </svg>
+              <p className="absolute inset-0 grid place-content-center text-center text-[9px]">Today<span className="block text-[11px] font-semibold text-ink">KSh 79k</span></p>
+            </div>
+            {[["Mobile money", "73%", "bg-accent"], ["Cash and bank", "27%", "bg-sky-500"]].map(([name, share, dot]) => (
+              <p key={name} className="flex items-center gap-1.5 text-[9.5px]"><span className={cn("size-1.5 rounded-full", dot)} />{name}<span className="ml-auto font-semibold text-ink">{share}</span></p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

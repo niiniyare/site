@@ -1,0 +1,52 @@
+import { questions } from "./faq";
+import { infoPages } from "./info";
+import { menuGroups, sectionNav } from "./navigation";
+
+export interface SearchEntry {
+  title: string;
+  tag: "Screen" | "Page" | "Section" | "Guide" | "Question";
+  description: string;
+  href: string;
+}
+
+function build(): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+  const seen = new Set<string>();
+  const add = (entry: SearchEntry) => {
+    if (seen.has(entry.href)) return;
+    seen.add(entry.href);
+    entries.push(entry);
+  };
+  for (const groups of Object.values(menuGroups))
+    for (const link of groups.flatMap((g) => g.links))
+      add({
+        title: link.label,
+        tag: link.href.startsWith("/#inside-") ? "Screen" : link.href.startsWith("/info/guide") ? "Guide" : "Page",
+        description: link.description ?? "",
+        href: link.href,
+      });
+  for (const [slug, page] of Object.entries(infoPages))
+    add({ title: page.title, tag: slug.startsWith("guide") ? "Guide" : "Page", description: page.summary, href: `/info/${slug}` });
+  for (const { id, label } of sectionNav)
+    add({ title: label, tag: "Section", description: "On the home page", href: `/#${id}` });
+  for (const { id, q, a } of questions) add({ title: q, tag: "Question", description: a, href: `/faq#faq-${id}` });
+  return entries;
+}
+
+export const searchEntries = build();
+
+/** Every typed word must appear somewhere in the entry; title matches rank first. */
+export function search(query: string): SearchEntry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return searchEntries.slice(0, 6);
+  return searchEntries
+    .map((entry) => {
+      const title = entry.title.toLowerCase();
+      const all = `${title} ${entry.tag} ${entry.description}`.toLowerCase();
+      return { entry, hit: words.every((w) => all.includes(w)), score: words.filter((w) => title.includes(w)).length };
+    })
+    .filter((r) => r.hit)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map((r) => r.entry);
+}

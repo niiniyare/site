@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  --color-ink: #09122b;
+  --color-deep: #11123b;
+  --color-accent: #2563eb;
+
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.03), 0 14px 34px -18px rgb(30 41 99 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 22px 44px -18px rgb(67 56 202 / 0.3);
+  --shadow-frame: 0 32px 70px -30px rgb(30 27 75 / 0.45);
+
+  --animate-swap: swap 0.35s ease-out both;
+  --animate-drop: drop 0.18s ease-out both;
+  --animate-drift: drift 16s ease-in-out infinite;
+
+  @keyframes swap {
+    from { opacity: 0.2; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drift {
+    0%, 100% { translate: 0 0; }
+    50% { translate: -18px 22px; }
+  }
+}
+
+:root {
+  --subnav-h: 3.5rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-white font-sans text-slate-600 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible { outline-color: #7dd3fc; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  /* Lock page scroll while a dialog is open */
+  html:has(dialog[open]) { overflow: hidden; }
+  /* Anchor targets stop below the sticky section menu */
+  [data-anchor] { scroll-margin-top: calc(var(--subnav-h) - 1px); }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/*
+ * Product screens are drawn at a fixed logical size and scaled to fit, so they
+ * behave like screenshots while staying crisp HTML. The interactive till uses a
+ * second, narrow layout on phones so that its buttons stay usable.
+ */
+.screen {
+  --sw: 960;
+  --sh: 600;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--sw) / var(--sh);
+  overflow: hidden;
+}
+.screen > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--sw) * 1px);
+  height: calc(var(--sh) * 1px);
+  transform-origin: top left;
+  transform: scale(tan(atan2(100cqw, calc(var(--sw) * 1px))));
+}
+@media (max-width: 39.999rem) {
+  .screen.compact { --sw: 440; --sh: 500; }
+}
+
+/* Two testimonial rows that travel in opposite directions */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--duration) linear infinite;
+}
+.marquee-track[data-reverse="true"] { animation-direction: reverse; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
+@keyframes marquee {
+  to { translate: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none !important; }
+  .marquee-copy { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
