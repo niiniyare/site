@@ -8,14 +8,14 @@ const env = (value: string | undefined) => value?.trim() || undefined;
 const salesEmail = env(process.env.NEXT_PUBLIC_SALES_EMAIL);
 
 export const site = {
-  name: "Tillora",
-  tagline: "One calm system for sales, stock, money and people.",
+  name: "Awo Systems",
+  tagline: "Let Complexity Find Its Order.",
   description:
-    "Tillora brings point of sale, stock control, payments, customer credit and reports into one workspace for shops, pharmacies, wholesalers and restaurants.",
+    "Awo Systems connects operations, finance and decision-making in one system, replacing fragmented tools with a single, systematic way of running a business.",
   url: env(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
   location: "Nairobi, Kenya",
   appUrl: env(process.env.NEXT_PUBLIC_APP_URL)?.replace(/\/$/, ""),
-  email: salesEmail ?? "hello@tillora.example",
+  email: salesEmail ?? "hello@awosystems.example",
   isPlaceholderEmail: !salesEmail,
   whatsapp: env(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, ""),
   phone: env(process.env.NEXT_PUBLIC_PHONE),
