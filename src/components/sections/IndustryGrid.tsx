@@ -41,18 +41,18 @@ export function IndustryGrid({ withDepthPreview = false, headingLevel = 3 }: {
         return (
           <li key={industry.slug} className={cn(big && "lg:row-span-2")}>
             <Link href={`/industries/${industry.slug}`}
-              className="group flex h-full flex-col rounded-card border border-ink/10 bg-white p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-royal/30 hover:shadow-lift">
-              <span className="grid size-11 place-items-center rounded-full border border-brand-100 bg-brand-50 text-royal"><Icon className="size-5" aria-hidden /></span>
+              className="group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift">
+              <span className="grid size-11 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><Icon className="size-5" aria-hidden /></span>
               <Heading className="mt-5 text-[1.0625rem] leading-snug font-semibold text-ink">{industry.title}</Heading>
-              <p className="mt-2.5 text-sm leading-6 text-slate-600">{industry.capability}</p>
+              <p className="mt-2.5 text-sm leading-6 text-body">{industry.capability}</p>
               {big && (
-                <ul className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
+                <ul className="mt-4 space-y-1.5 border-t border-line pt-4">
                   {industry.connects.slice(0, 3).map((c) => (
-                    <li key={c} className="text-xs leading-5 text-slate-500">{c}</li>
+                    <li key={c} className="text-xs leading-5 text-muted">{c}</li>
                   ))}
                 </ul>
               )}
-              <span className="mt-auto flex items-center gap-1.5 pt-5 text-[0.8125rem] font-semibold text-royal">
+              <span className="mt-auto flex items-center gap-1.5 pt-5 text-[0.8125rem] font-semibold text-accent-text">
                 See the industry <ChevronRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
               </span>
             </Link>

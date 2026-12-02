@@ -6,7 +6,7 @@ import { NavAnchor } from "@/components/ui/NavAnchor";
 import { site, whatsappHref } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-const row = "flex items-center gap-3 rounded-card border border-slate-200 bg-white p-3 transition hover:border-royal/30 hover:shadow-card";
+const row = "flex items-center gap-3 rounded-card border border-line bg-surface p-3 transition hover:border-accent/30 hover:shadow-card";
 const tile = "grid size-9 shrink-0 place-items-center rounded-lg";
 
 /** Floating contact button. It lists ways to reach the team; it is not a live chat. */
@@ -33,23 +33,23 @@ export function ChatWidget() {
   const contacts = [
     {
       label: "WhatsApp", detail: site.whatsapp ? `+${site.whatsapp}` : "Choose who to send it to",
-      href: whatsappHref(`Hello, I have a question about ${site.name}.`), external: true, icon: MessageCircle, colour: "bg-emerald-700 text-white",
+      href: whatsappHref(`Hello, I have a question about ${site.name}.`), external: true, icon: MessageCircle, colour: "bg-ok/15 text-ok",
     },
     {
       label: phone ? "Call us" : "Ask for a call", detail: phone ?? "No phone number is set yet",
-      href: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/contact?topic=sales", external: false, icon: Phone, colour: "bg-royal text-white",
+      href: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/contact?topic=sales", external: false, icon: Phone, colour: "bg-accent text-on-accent",
     },
     {
       label: "Email", detail: site.isPlaceholderEmail ? `${site.email} (sample)` : site.email,
-      href: `mailto:${site.email}`, external: false, icon: Mail, colour: "border border-royal/15 bg-royal/8 text-royal",
+      href: `mailto:${site.email}`, external: false, icon: Mail, colour: "border border-accent/15 bg-accent/8 text-accent-text",
     },
   ];
 
   return (
     <div ref={root} data-chat className="fixed right-3 bottom-3 z-30 sm:right-5 sm:bottom-5" onKeyDown={(e) => e.key === "Escape" && open && close()}>
       {open && (
-        <div id="chat-panel" role="dialog" aria-label="Talk to us" className="absolute right-0 bottom-14 w-[min(20rem,calc(100vw-1.5rem))] animate-drop overflow-hidden rounded-panel border border-slate-200 bg-slate-50 shadow-frame">
-          <div className="on-dark flex items-center gap-3 bg-royal p-3.5 text-white">
+        <div id="chat-panel" role="dialog" aria-label="Talk to us" className="absolute right-0 bottom-14 w-[min(20rem,calc(100vw-1.5rem))] animate-drop overflow-hidden rounded-panel border border-line bg-surface-2 shadow-frame">
+          <div className="on-dark flex items-center gap-3 bg-inverse-band p-3.5 text-white">
             <span className="grid size-10 place-items-center rounded-lg bg-white/15"><Headset className="size-5" aria-hidden /></span>
             <p className="flex-1 text-sm font-semibold">{site.name} help desk<span className="block text-xs font-normal text-white/70">Reach the team directly</span></p>
             <button ref={closeButton} type="button" aria-label="Close" onClick={close} className="grid size-8 place-items-center rounded bg-white/10 hover:bg-white/20"><X className="size-4" aria-hidden /></button>
@@ -62,27 +62,26 @@ export function ChatWidget() {
                   <NavAnchor href={href} className={row} onClick={() => setOpen(false)} {...(external && { target: "_blank", rel: "noopener noreferrer" })}>
                     <span className={cn(tile, colour)}><Icon className="size-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold text-ink">
-                      {label}<span className="block truncate text-xs font-normal text-slate-500">{detail}</span>
+                      {label}<span className="block truncate text-xs font-normal text-muted">{detail}</span>
                     </span>
-                    <ExternalLink className="size-3.5 text-slate-400" aria-hidden />
+                    <ExternalLink className="size-3.5 text-muted" aria-hidden />
                   </NavAnchor>
                 </li>
               ))}
             </ul>
           </div>
-          <p className="flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-            <span className="flex items-center gap-1.5 text-slate-500"><Clock className="size-3.5" aria-hidden />Sample hours: Mon–Fri, 8–6</span>
-            <NavAnchor href="/contact" onClick={() => setOpen(false)} className="inline-flex items-center gap-1 py-1 font-semibold text-royal hover:underline">
+          <p className="flex items-center justify-between gap-2 border-t border-line bg-surface px-3.5 py-2.5 text-xs">
+            <span className="flex items-center gap-1.5 text-muted"><Clock className="size-3.5" aria-hidden />Sample hours: Mon–Fri, 8–6</span>
+            <NavAnchor href="/contact" onClick={() => setOpen(false)} className="inline-flex items-center gap-1 py-1 font-semibold text-accent-text hover:underline">
               Contact page <ArrowRight className="size-3.5" aria-hidden />
             </NavAnchor>
           </p>
         </div>
       )}
       <button ref={toggle} type="button" aria-expanded={open} aria-controls="chat-panel" onClick={() => setOpen((v) => !v)}
-        className="on-dark flex items-center gap-2.5 rounded-full border border-white/15 bg-ink py-1.5 pr-4 pl-1.5 text-[0.8125rem] font-semibold text-white shadow-frame transition hover:-translate-y-0.5">
-        <span className="relative grid size-8 place-items-center rounded-full bg-royal">
+        className="on-dark flex items-center gap-2.5 rounded-full border border-white/15 bg-inverse py-1.5 pr-4 pl-1.5 text-[0.8125rem] font-semibold text-white shadow-frame transition hover:-translate-y-0.5">
+        <span className="grid size-8 place-items-center rounded-full bg-accent text-on-accent">
           <Headset className="size-4" aria-hidden />
-          <span aria-hidden className="absolute right-0 bottom-0 size-2 rounded-full border border-ink bg-emerald-400" />
         </span>
         Talk to us
       </button>

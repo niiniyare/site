@@ -3,41 +3,61 @@ import { DashboardScreen } from "./DashboardScreen";
 import { ForecourtScreen } from "./ForecourtScreen";
 import { GroupOverviewScreen } from "./GroupOverviewScreen";
 import { reports } from "./data";
+import {
+  AuditScreen, BranchCompareScreen, ExceptionsScreen, KitchenScreen, PaymentsInboxScreen,
+  ShiftCloseScreen, StatementScreen, StockCountScreen, TillOfflineScreen, WetstockScreen,
+} from "./ModuleScreens";
 import { PosScreen } from "./PosScreen";
 import { ReportScreen } from "./ReportScreen";
 
-export type ScreenId = keyof typeof reports | "pos" | "forecourt" | "group";
+const pictures = {
+  dashboard: { title: "Business dashboard", render: () => <DashboardScreen /> },
+  forecourt: { title: "Forecourt overview", render: () => <ForecourtScreen /> },
+  group: { title: "Group overview", render: () => <GroupOverviewScreen /> },
+  "shift-close": { title: "Shift close", render: () => <ShiftCloseScreen /> },
+  wetstock: { title: "Tank reconciliation", render: () => <WetstockScreen /> },
+  exceptions: { title: "Exception register", render: () => <ExceptionsScreen /> },
+  statement: { title: "Customer statement", render: () => <StatementScreen /> },
+  "stock-count": { title: "Stock count", render: () => <StockCountScreen /> },
+  kitchen: { title: "Kitchen display", render: () => <KitchenScreen /> },
+  "branch-compare": { title: "Station comparison", render: () => <BranchCompareScreen /> },
+  audit: { title: "Audit trail", render: () => <AuditScreen /> },
+  "till-offline": { title: "Till working offline", render: () => <TillOfflineScreen /> },
+  "payments-inbox": { title: "Integration inbox", render: () => <PaymentsInboxScreen /> },
+  money: { title: reports.money.title, render: () => <ReportScreen spec={reports.money} /> },
+  accounting: { title: reports.accounting.title, render: () => <ReportScreen spec={reports.accounting} /> },
+  stock: { title: reports.stock.title, render: () => <ReportScreen spec={reports.stock} /> },
+} as const;
 
-const titles: Partial<Record<ScreenId, string>> = { forecourt: "Forecourt", group: "Group overview" };
+export type ScreenId = keyof typeof pictures | "pos";
+
+export const screenTitle = (id: ScreenId) => (id === "pos" ? "Point of sale demo" : pictures[id].title);
 
 /**
- * A scalable product screen. The counter demo is interactive; the rest are
- * pictures. `framed` adds a thin hairline window border, not a device bezel —
- * the flat, lighter style the brief calls for.
+ * A scalable product screen in a flat window frame, always captioned
+ * "Sample data". The counter demo is interactive; the rest are pictures.
  */
-export function ProductScreen({ id, framed, className }: { id: ScreenId; framed?: boolean; className?: string }) {
-  const frame = cn(
-    "overflow-hidden rounded-xl bg-white",
-    framed && "border border-ink/10 p-0.5 shadow-card sm:rounded-2xl",
-    className,
+export function ProductScreen({ id, className }: { id: ScreenId; className?: string }) {
+  const frame = cn("overflow-hidden rounded-xl border border-line bg-screen", className);
+  const caption = (
+    <p className="flex items-center justify-between gap-2 border-t border-line bg-surface px-3 py-1.5 text-[0.6875rem] font-semibold text-muted">
+      <span>{screenTitle(id)}</span>
+      <span data-sample className="rounded-full bg-surface-2 px-2 py-0.5 text-ink">Sample data</span>
+    </p>
   );
   if (id === "pos")
     return (
-      <div className={frame} role="group" aria-label="Interactive point of sale demo">
-        <div className="screen compact overflow-hidden rounded-lg"><div><PosScreen /></div></div>
-      </div>
+      <figure className={frame} role="group" aria-label="Interactive point of sale demo with sample data">
+        <div className="screen compact"><div><PosScreen /></div></div>
+        {caption}
+      </figure>
     );
-  const title = id === "dashboard" ? "Business dashboard" : id === "forecourt" || id === "group" ? titles[id] : reports[id].title;
   return (
-    <div className={frame} role="img" aria-label={`${title} screen with sample data`}>
-      <div className="screen overflow-hidden rounded-lg" aria-hidden>
-        <div>
-          {id === "dashboard" ? <DashboardScreen />
-            : id === "forecourt" ? <ForecourtScreen />
-              : id === "group" ? <GroupOverviewScreen />
-                : <ReportScreen spec={reports[id]} />}
-        </div>
+    <figure className={frame}>
+      <div className="screen" role="img" aria-label={`${pictures[id].title} screen with sample data`}>
+        <div aria-hidden>{pictures[id].render()}</div>
       </div>
-    </div>
+      {caption}
+    </figure>
   );
 }

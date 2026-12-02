@@ -7,6 +7,7 @@ import { ContactLink, SignInLink, DemoLink } from "@/components/ui/ActionLinks";
 import { buttonClass } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { NavAnchor } from "@/components/ui/NavAnchor";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { container } from "@/components/ui/SectionHeading";
 import { mainNav, type MenuId } from "@/content/navigation";
 import { cn } from "@/lib/cn";
@@ -16,8 +17,8 @@ import { SearchPanel } from "./SearchPanel";
 
 type Panel = MenuId | "search" | "mobile" | null;
 
-const navItem = "relative flex h-full items-center gap-1 px-3.5 text-[0.8125rem] font-medium text-ink transition-colors hover:text-royal";
-const iconButton = "grid size-10 place-items-center rounded-full text-ink hover:bg-brand-50";
+const navItem = "relative flex h-full items-center gap-1 px-3.5 text-[0.8125rem] font-medium text-ink transition-colors hover:text-accent-text";
+const iconButton = "grid size-10 place-items-center rounded-full text-ink hover:bg-accent-soft";
 
 export function Header() {
   const [panel, setPanel] = useState<Panel>(null);
@@ -78,7 +79,7 @@ export function Header() {
   );
 
   return (
-    <header ref={header} className="sticky top-0 z-40 bg-white"
+    <header ref={header} className="sticky top-0 z-40 bg-surface"
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
       }}
@@ -87,9 +88,9 @@ export function Header() {
         if ((e.target as Element).closest("a")) close();
       }}>
       {/* Desktop: one row, logo left, menu centre, actions right */}
-      <div className="hidden border-b border-ink/10 xl:block">
+      <div className="hidden border-b border-line xl:block">
         <div className={cn(container, "grid h-16 grid-cols-[1fr_auto_1fr] items-center")}>
-          <Logo priority />
+          <Logo eager />
           <nav aria-label="Main" className="h-full justify-self-center">
             <ul className="flex h-full">
               {mainNav.map((entry) => (
@@ -97,10 +98,10 @@ export function Header() {
                   {"menu" in entry ? (
                     <button type="button" aria-expanded={panel === entry.menu} aria-controls="header-panel"
                       onClick={(e) => toggle(entry.menu, e.currentTarget)}
-                      className={cn(navItem, panel === entry.menu && "text-royal")}>
+                      className={cn(navItem, panel === entry.menu && "text-accent-text")}>
                       {entry.label}
                       <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", panel === entry.menu && "rotate-180")} />
-                      {panel === entry.menu && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-royal" />}
+                      {panel === entry.menu && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" />}
                     </button>
                   ) : (
                     <NavAnchor href={entry.href} className={navItem}>{entry.label}</NavAnchor>
@@ -111,7 +112,8 @@ export function Header() {
           </nav>
           <div className="flex items-center justify-self-end gap-2">
             {searchButton}
-            <ContactLink topic="sales" className="px-3 py-2 text-[0.8125rem] font-medium text-ink hover:text-royal">Contact</ContactLink>
+            <ThemeToggle compact />
+            <ContactLink topic="sales" className="px-3 py-2 text-[0.8125rem] font-medium text-ink hover:text-accent-text">Contact</ContactLink>
             <SignInLink className={buttonClass("outline", "sm")}>Sign in</SignInLink>
             <DemoLink className={buttonClass("brand", "sm")}>Book a demo</DemoLink>
           </div>
@@ -120,7 +122,7 @@ export function Header() {
 
       {/* Phone and tablet: one row, full menu lives in the slide-in sheet */}
       <div className="xl:hidden">
-        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-ink/10 px-1 sm:px-4">
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-line px-1 sm:px-4">
           <div className="flex">
             <button type="button" className={iconButton} aria-label={panel === "mobile" ? "Close menu" : "Open menu"}
               aria-expanded={panel === "mobile"} aria-controls="header-panel" onClick={(e) => toggle("mobile", e.currentTarget)}>
@@ -128,8 +130,8 @@ export function Header() {
             </button>
             {searchButton}
           </div>
-          <Logo priority />
-          <SignInLink className="flex min-h-10 items-center gap-1.5 justify-self-end px-2 text-[0.8125rem] font-medium text-ink hover:text-royal">
+          <Logo eager />
+          <SignInLink className="flex min-h-10 items-center gap-1.5 justify-self-end px-2 text-[0.8125rem] font-medium text-ink hover:text-accent-text">
             <User className="size-4" aria-hidden />Sign in
           </SignInLink>
         </div>
@@ -139,20 +141,20 @@ export function Header() {
         {mega && (
           <div className="hidden animate-drop xl:block">
             <div aria-hidden className="h-px bg-ink/10" />
-            <div className="relative z-10 max-h-[calc(100dvh-4.1rem)] overflow-y-auto bg-white shadow-lift"><MegaMenu menu={mega} /></div>
+            <div className="relative z-10 max-h-[calc(100dvh-4.1rem)] overflow-y-auto bg-surface shadow-lift"><MegaMenu menu={mega} /></div>
             {/* Dim area below an open mega menu; clicking it dismisses. Both this
                 and the panel are inside <header>, so the outside-pointerdown
                 handler deliberately ignores them and this onClick does the work. */}
-            <div aria-hidden data-mega-backdrop className="absolute inset-x-0 top-full h-dvh bg-ink/30" onClick={() => close()} />
+            <div aria-hidden data-mega-backdrop className="absolute inset-x-0 top-full h-dvh bg-scrim" onClick={() => close()} />
           </div>
         )}
         {panel === "search" && (
-          <div className="animate-drop border-b border-ink/10 bg-white shadow-lift">
+          <div className="animate-drop border-b border-line bg-surface shadow-lift">
             <SearchPanel onClose={() => close()} />
           </div>
         )}
         {panel === "mobile" && (
-          <div className="h-[calc(100dvh-3.5rem)] animate-drop overflow-y-auto bg-white xl:hidden">
+          <div className="h-[calc(100dvh-3.5rem)] animate-drop bg-surface xl:hidden">
             <MobileMenu />
           </div>
         )}

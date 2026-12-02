@@ -6,8 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { site } from "@/config/site";
 import { organizationJsonLd } from "@/lib/structuredData";
+import { themeColor, themeScript } from "@/lib/theme";
 
-const title = `${site.name} | One connected system for operations and finance`;
+const title = `${site.name} | One system for operations and finance`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -18,14 +19,26 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description: site.description },
 };
 
-export const viewport: Viewport = { themeColor: "#041029" };
+/* Without JavaScript the browser picks by media query; the head script then
+   pins both tags to the resolved theme so an explicit choice wins. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColor.dark },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    // The head script sets data-theme and data-theme-mode before paint, so the
+    // server markup and the DOM differ on <html> only, by design.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }} />
-        <a href="#main" className="sr-only rounded bg-brand-700 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">
+        <a href="#main" className="sr-only rounded bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">
           Skip to content
         </a>
         <Header />

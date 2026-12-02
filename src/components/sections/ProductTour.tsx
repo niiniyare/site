@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { ProductScreen } from "@/components/screens/ProductScreen";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
@@ -38,11 +38,11 @@ export function ProductTour() {
       <Backdrop tone="tint" />
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="tour-title" eyebrow="Product tour" title="Walk through the system, step by step."
-          lead="Each step changes the screen alongside it. On a touch screen, the steps stack with their own screens." />
+          lead="From the till to the group view. Each step changes the screen alongside it; every figure is sample data." />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-12">
           <div className="hidden lg:block">
-            <div className="sticky top-24 rounded-panel border border-ink/10 bg-white p-4 shadow-frame">
+            <div className="sticky top-24 rounded-panel border border-line bg-surface p-4 shadow-frame">
               <ProductScreen id={current.screen} />
             </div>
           </div>
@@ -55,20 +55,23 @@ export function ProductTour() {
                 <li key={step.id} data-step={step.id} ref={(el) => { refs.current[step.id] = el; }}
                   tabIndex={0} onFocus={() => setActive(step.id)}
                   className={cn("rounded-card border p-6 transition sm:p-7 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none",
-                    on ? "border-royal/30 bg-white shadow-card lg:opacity-100" : "border-ink/10 bg-white lg:opacity-60")}>
-                  <p className="flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.14em] text-royal uppercase">
-                    <span className="grid size-9 place-items-center rounded-full bg-brand-950 text-white"><Icon className="size-4" aria-hidden /></span>
+                    on ? "border-accent/30 bg-surface shadow-card lg:opacity-100" : "border-line bg-surface lg:opacity-60")}>
+                  <p className="flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.14em] text-accent-text uppercase">
+                    <span className="grid size-9 place-items-center rounded-full bg-ink text-bg"><Icon className="size-4" aria-hidden /></span>
                     {step.label}
                   </p>
                   <h3 className="mt-4 text-xl leading-tight font-semibold text-ink sm:text-2xl">{step.title}</h3>
-                  <p className="mt-2.5 text-sm leading-7 text-slate-600">{step.text}</p>
-                  <ul className="mt-4 space-y-2 border-t border-ink/10 pt-4">
+                  <p className="mt-2.5 text-sm leading-7 text-body">{step.text}</p>
+                  <ul className="mt-4 space-y-2 border-t border-line pt-4">
                     {step.points.map((p) => (
-                      <li key={p} className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-slate-700">
-                        <CircleCheck className="size-4 text-royal" aria-hidden />{p}
+                      <li key={p} className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-body">
+                        <CircleCheck className="size-4 text-accent-text" aria-hidden />{p}
                       </li>
                     ))}
                   </ul>
+                  <Link href={`/platform/${step.module}`} className="mt-4 inline-flex items-center gap-1 py-1 text-[0.8125rem] font-semibold text-accent-text hover:underline">
+                    More on {step.label.toLowerCase()} <ArrowRight className="size-3.5" aria-hidden />
+                  </Link>
                   <div className="mt-5 lg:hidden">
                     <ProductScreen id={step.screen} />
                   </div>
@@ -80,8 +83,8 @@ export function ProductTour() {
 
         <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
           <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
-          <Link href="/#integrations" className="inline-flex items-center gap-2 py-1 text-[0.8125rem] font-semibold text-ink hover:text-royal">
-            See planned integrations
+          <Link href="/platform" className="inline-flex items-center gap-2 py-1 text-[0.8125rem] font-semibold text-ink hover:text-accent-text">
+            See every module
           </Link>
         </div>
       </div>

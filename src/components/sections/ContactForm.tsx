@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/cn";
 
 const inputClass =
-  "w-full rounded border border-slate-300 bg-white px-3.5 text-base text-slate-900 transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none aria-invalid:border-rose-600";
+  "w-full rounded border border-line-strong bg-surface px-3.5 text-base text-ink transition focus:border-accent focus:ring-4 focus:ring-accent-line focus:outline-none aria-invalid:border-bad";
 
 type TextKey = "name" | "business" | "phone" | "email" | "message";
 
@@ -23,12 +23,12 @@ function Field({ label, error, optional, className, children }: {
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-800">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
-        {optional && <span className="font-medium text-slate-500"> (optional)</span>}
+        {optional && <span className="font-medium text-muted"> (optional)</span>}
       </label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? `${id}-error` : undefined })}
-      {error && <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-rose-700">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-bad">{error}</p>}
     </div>
   );
 }
@@ -96,7 +96,7 @@ export function ContactForm() {
   );
 
   return (
-    <form ref={form} noValidate onSubmit={submit} aria-label="Contact the team" className="rounded-panel border border-slate-200 bg-white p-6 text-left shadow-lift sm:p-8">
+    <form ref={form} noValidate onSubmit={submit} aria-label="Contact the team" className="rounded-panel border border-line bg-surface p-6 text-left shadow-lift sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Your name" error={errors.name}>{text("name", "text", "name")}</Field>
         <Field label="Business name" error={errors.business}>{text("business", "text", "organization")}</Field>
@@ -117,11 +117,11 @@ export function ContactForm() {
           )}
         </Field>
         <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-sm font-semibold text-slate-800">Send with</legend>
+          <legend className="mb-2 text-sm font-semibold text-ink">Send with</legend>
           <div className="flex gap-5">
             {(["email", "whatsapp"] as const).map((channel) => (
               <label key={channel} className="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold">
-                <input type="radio" name="channel" value={channel} checked={values.channel === channel} onChange={() => update("channel", channel)} className="size-4 accent-brand-700" />
+                <input type="radio" name="channel" value={channel} checked={values.channel === channel} onChange={() => update("channel", channel)} className="size-4 accent-accent" />
                 {channel === "email" ? "Email" : "WhatsApp"}
               </label>
             ))}
@@ -129,14 +129,14 @@ export function ContactForm() {
         </fieldset>
       </div>
       <button type="submit" className={buttonClass("navy", "lg", "mt-5 w-full")}>Prepare my message</button>
-      <p className="mt-3 text-center text-xs text-slate-500">
+      <p className="mt-3 text-center text-xs text-muted">
         This website stores nothing. You send the message yourself from {viaEmail ? "your email app" : "WhatsApp"}.
         {viaEmail && site.isPlaceholderEmail && " The address shown is a placeholder."}
         {!viaEmail && !site.whatsapp && " No business number is set, so WhatsApp will ask you to pick a contact."}
       </p>
       {ready && (
-        <div ref={result} tabIndex={-1} role="status" className="mt-5 animate-swap rounded-card border border-emerald-200 bg-emerald-50 p-4 text-center">
-          <p className="font-semibold text-slate-900">Your message is ready, but not yet sent.</p>
+        <div ref={result} tabIndex={-1} role="status" className="mt-5 animate-swap rounded-card border border-ok/30 bg-ok/10 p-4 text-center">
+          <p className="font-semibold text-ink">Your message is ready, but not yet sent.</p>
           <div className="mt-3 flex flex-col justify-center gap-2.5 sm:flex-row">
             <a href={href} target={viaEmail ? undefined : "_blank"} rel="noopener noreferrer" className={buttonClass("navy", "sm")}>
               <ExternalLink className="size-4" aria-hidden />

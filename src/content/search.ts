@@ -1,11 +1,12 @@
 import { questions } from "./faq";
 import { industries } from "./industries";
 import { infoPages } from "./info";
+import { moduleHref, modules } from "./modules";
 import { menuGroups, sectionNav } from "./navigation";
 
 export interface SearchEntry {
   title: string;
-  tag: "Page" | "Section" | "Industry" | "Question";
+  tag: "Page" | "Section" | "Industry" | "Question" | "Module" | "Capability";
   description: string;
   href: string;
 }
@@ -14,10 +15,18 @@ function build(): SearchEntry[] {
   const entries: SearchEntry[] = [];
   const seen = new Set<string>();
   const add = (entry: SearchEntry) => {
-    if (seen.has(entry.href)) return;
-    seen.add(entry.href);
+    // Capabilities share their module page's anchor, so they are told apart by title
+    const key = entry.tag === "Capability" ? `${entry.title}|${entry.href}` : entry.href;
+    if (seen.has(key)) return;
+    seen.add(key);
     entries.push(entry);
   };
+  for (const m of modules) {
+    add({ title: m.name, tag: "Module", description: `${m.short} ${m.headline}`, href: moduleHref(m.slug) });
+    for (const g of m.capabilities)
+      for (const c of g.items)
+        add({ title: c.title, tag: "Capability", description: `${m.name}: ${c.benefit}`, href: `${moduleHref(m.slug)}#capabilities` });
+  }
   for (const groups of Object.values(menuGroups))
     for (const link of groups.flatMap((g) => g.links))
       add({ title: link.label, tag: "Page", description: link.description ?? "", href: link.href });

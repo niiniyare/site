@@ -1,30 +1,20 @@
-import {
-  Banknote, BarChart3, BookOpenCheck, Boxes, Building2, FileText, Lock,
-  MessagesSquare, Network, ScanBarcode, ShoppingCart, Smartphone, Truck,
-  Wallet, type LucideIcon,
-} from "lucide-react";
+import { Banknote, FileText, Fuel, Lock, Network, ScanBarcode, ShoppingCart, type LucideIcon } from "lucide-react";
+import type { ModuleSlug } from "./status";
 import type { ScreenId } from "@/components/screens/ProductScreen";
 
 /** Hero segmented control. */
 export const heroIndustries: { id: string; label: string; screen: ScreenId; value: string }[] = [
   { id: "fuel", label: "Fuel station", screen: "forecourt", value: "Pump sales, wetstock and station accounts in one record." },
-  { id: "retail", label: "Retail & wholesale", screen: "pos", value: "Counter, bulk pricing and branch stock, kept in agreement." },
-  { id: "restaurant", label: "Restaurant", screen: "pos", value: "Orders, kitchen tickets and recipe costing on one system." },
-  { id: "distribution", label: "Distribution", screen: "delivery", value: "Warehouse stock followed through to the customer's door." },
-  { id: "services", label: "Services", screen: "documents", value: "Projects, invoicing and profitability on one record." },
+  { id: "retail", label: "Retail & wholesale", screen: "till-offline", value: "A till designed to keep selling offline, with branch stock and prices in agreement." },
+  { id: "restaurant", label: "Restaurant", screen: "kitchen", value: "Orders, kitchen tickets and split bills on one system." },
+  { id: "distribution", label: "Distribution", screen: "stock-count", value: "Warehouse stock, transfers and purchasing on one record." },
+  { id: "services", label: "Services", screen: "statement", value: "Invoicing, receivables and profit by office on one record." },
 ];
 
 export const philosophyPromises = [
   { title: "Less effort", text: "Sophisticated business management without complicated systems or excessive administration." },
   { title: "More clarity", text: "Reliable, consistent financial data gives decision-makers the complete context they need." },
   { title: "Your data, your control", text: "The business keeps control of its own data, with access governed by roles, not guesswork." },
-];
-
-export const systemModules: { id: string; title: string; text: string }[] = [
-  { id: "operations", title: "Operations", text: "Day-to-day activity, from counters and forecourts to warehouses and projects." },
-  { id: "finance", title: "Finance", text: "Reliable financial data, built from the same records operations creates." },
-  { id: "inventory", title: "Inventory", text: "Stock levels, movement and valuation, connected to every sale and purchase." },
-  { id: "intelligence", title: "Business intelligence", text: "A clear read of the business, without a separate recount." },
 ];
 
 export const principles: { icon: LucideIcon; title: string; text: string }[] = [
@@ -43,31 +33,6 @@ export const orgSample = {
   ],
 };
 
-export const toolFilters = [
-  { id: "all", label: "Everything" },
-  { id: "payments", label: "Payments" },
-  { id: "banking", label: "Banking" },
-  { id: "tax", label: "Tax" },
-  { id: "devices", label: "Devices & IoT" },
-  { id: "messaging", label: "Messaging" },
-] as const;
-
-export type ToolCategory = Exclude<(typeof toolFilters)[number]["id"], "all">;
-export type ToolStatus = "Planned" | "By design";
-
-export const tools: { name: string; kind: string; category: ToolCategory; icon: LucideIcon; text: string; status: ToolStatus }[] = [
-  { name: "M-Pesa", kind: "Mobile money", category: "payments", icon: Smartphone, text: "Match mobile money payments to sales.", status: "Planned" },
-  { name: "Card & online payments", kind: "Card and online", category: "payments", icon: Wallet, text: "Take card and online checkout payments.", status: "Planned" },
-  { name: "Bank collections", kind: "Banking", category: "banking", icon: Building2, text: "Follow payments that arrive by bank.", status: "Planned" },
-  { name: "Bank statement import", kind: "Banking", category: "banking", icon: Banknote, text: "Bring bank statements in for reconciliation.", status: "Planned" },
-  { name: "KRA eTIMS", kind: "Tax invoicing", category: "tax", icon: BookOpenCheck, text: "Prepare sales records for tax invoicing.", status: "Planned" },
-  { name: "Forecourt pump controllers", kind: "Devices & IoT", category: "devices", icon: Network, text: "Receive pump and tank readings from forecourt hardware.", status: "Planned" },
-  { name: "Barcode scanners & printers", kind: "Devices & IoT", category: "devices", icon: ScanBarcode, text: "Standard scanners and receipt printers at the counter.", status: "By design" },
-  { name: "WhatsApp Business", kind: "Messaging", category: "messaging", icon: MessagesSquare, text: "Share receipts and reminders in chat.", status: "Planned" },
-  { name: "Bulk SMS", kind: "Messaging", category: "messaging", icon: Smartphone, text: "Send offers and balance reminders by text.", status: "Planned" },
-  { name: "Email delivery", kind: "Messaging", category: "messaging", icon: FileText, text: "Email invoices and statements to customers.", status: "By design" },
-];
-
 export const plans: { id: "starter" | "growth" | "group"; name: string; text: string; featured?: boolean; features: string[] }[] = [
   { id: "starter", name: "Starter", text: "For one operating unit getting off fragmented tools.", features: ["One location", "Core operations and finance", "Standard support"] },
   { id: "growth", name: "Growth", text: "For growing, multi-branch operations.", featured: true, features: ["Several branches, compared side by side", "Inventory and purchasing", "Roles and permissions", "Priority onboarding"] },
@@ -80,11 +45,10 @@ export const outcomes = [
   { before: "Reconciling payments, stock and receipts is a manual, recurring task.", after: "Each sale updates stock, payments and reports together, once." },
 ];
 
-export const tourSteps: { id: string; label: string; icon: LucideIcon; screen: ScreenId; title: string; text: string; points: string[] }[] = [
-  { id: "dashboard", label: "Dashboard", icon: BarChart3, screen: "dashboard", title: "Today's figures, side by side", text: "Sales, margin, payments, stock value and activity together.", points: ["Today's sales and margin", "Performance by branch", "Fast and slow movers"] },
-  { id: "pos", label: "Point of sale", icon: ShoppingCart, screen: "pos", title: "A counter that keeps up", text: "Try it: add items, choose how the customer pays and complete a demo sale.", points: ["Tap to add products", "Cash, mobile money or credit", "Clear running total"] },
-  { id: "forecourt", label: "Forecourt & wetstock", icon: Network, screen: "forecourt", title: "Pump sales and tank variance in one place", text: "Pump readings, tank dips and the variance between them, by shift.", points: ["Litres and sales per pump", "Dip vs. book variance", "Shift close summary"] },
-  { id: "stock", label: "Stock & purchasing", icon: Boxes, screen: "stock", title: "Stock you can trust", text: "Quantities, reorder points and what is moving, tied to purchasing.", points: ["Low-stock flags", "Supplier purchase orders", "Transfers between branches"] },
-  { id: "finance", label: "Finance & reports", icon: Wallet, screen: "money", title: "Money matched to records", text: "Each payment sits next to the sale or invoice it settles.", points: ["Split by payment type", "Unmatched payments listed", "Reports ready when asked"] },
-  { id: "branches", label: "Branches", icon: Truck, screen: "branches", title: "Compare every branch from one place", text: "Takings, stock value and open issues, side by side.", points: ["Side-by-side totals", "Branch stock value", "Open issues flagged"] },
+export const tourSteps: { id: string; label: string; icon: LucideIcon; screen: ScreenId; module: ModuleSlug; title: string; text: string; points: string[] }[] = [
+  { id: "pos", label: "Point of sale", icon: ShoppingCart, screen: "pos", module: "point-of-sale", title: "A counter that keeps up", text: "Try it: add items, choose how the customer pays and complete a demo sale. The till is designed to keep selling when the internet drops.", points: ["Tap to add products", "Clear running total", "Online, printing and syncing shown plainly"] },
+  { id: "shift-close", label: "Shift close", icon: Fuel, screen: "shift-close", module: "forecourt-management", title: "Close the shift in the order the work is done", text: "Meters, tanks, credit, cashiers, then one review. The shift cannot close while a difference is open.", points: ["Opening readings locked", "Every cashier balanced", "Posted in one step, or not at all"] },
+  { id: "wetstock", label: "Wetstock", icon: Network, screen: "wetstock", module: "forecourt-management", title: "Every tank reconciled, every shift", text: "Opening stock, deliveries and meter sales give the expected dip. Anything outside tolerance needs a reason.", points: ["Dips by depth or litres", "Tolerances you set", "Cumulative variance over 30 days"] },
+  { id: "finance", label: "Finance and reconciliation", icon: Banknote, screen: "money", module: "finance", title: "Money matched to records", text: "Sales and takings post by themselves. Each mobile money and card payment keeps its reference, so it can be ticked off against the statement.", points: ["Split by payment type", "Unmatched payments listed", "Clearing accounts by provider"] },
+  { id: "group", label: "Group view", icon: Network, screen: "branch-compare", module: "multi-branch", title: "Every site side by side", text: "Volume, margin and losses for each site in one table, and combined at company and group level.", points: ["Sites grouped by region or owner", "Same records as each site's reports", "Drill down to the shift"] },
 ];

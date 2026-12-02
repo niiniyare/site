@@ -1,4 +1,6 @@
-export const topics = [
+import { inSentence, modules } from "@/content/modules";
+
+const baseTopics = [
   { value: "sales", label: "Talk to sales" },
   { value: "demo", label: "Book a demo" },
   { value: "setup", label: "Book a setup call" },
@@ -9,7 +11,13 @@ export const topics = [
   { value: "plan-group", label: "Talk about the Group tier" },
 ] as const;
 
-export type Topic = (typeof topics)[number]["value"];
+/** One topic per module, so module pages can open the form with it chosen. */
+export type Topic = (typeof baseTopics)[number]["value"] | `module-${(typeof modules)[number]["slug"]}`;
+
+export const topics: { value: Topic; label: string }[] = [
+  ...baseTopics,
+  ...modules.map((m) => ({ value: `module-${m.slug}` as Topic, label: `Ask about ${inSentence(m.name)}` })),
+];
 
 export const isTopic = (value: string | null): value is Topic =>
   topics.some((t) => t.value === value);

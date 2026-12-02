@@ -13,10 +13,10 @@ export function Principles() {
 
         <ul className="mt-12 grid gap-5 sm:grid-cols-3">
           {principles.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-card border border-ink/10 bg-white p-6 shadow-card">
-              <span className="grid size-11 place-items-center rounded-full border border-brand-100 bg-brand-50 text-royal"><Icon className="size-5" aria-hidden /></span>
+            <li key={title} className="rounded-card border border-line bg-surface p-6 shadow-card">
+              <span className="grid size-11 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><Icon className="size-5" aria-hidden /></span>
               <h3 className="mt-5 text-[1.0625rem] font-semibold text-ink">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+              <p className="mt-2 text-sm leading-6 text-body">{text}</p>
             </li>
           ))}
         </ul>

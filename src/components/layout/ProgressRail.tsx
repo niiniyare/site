@@ -38,11 +38,11 @@ export function ProgressRail() {
           const on = id === active;
           return (
             <li key={id} className="group relative flex items-center gap-2">
-              <span aria-hidden className="pointer-events-none rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-semibold whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <span aria-hidden className="pointer-events-none rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-semibold whitespace-nowrap text-bg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 {label}
               </span>
               <a href={`#${id}`} aria-current={on ? "true" : undefined}
-                className={cn("block rounded-full transition-all focus-visible:outline-offset-4", on ? "size-2.5 bg-royal" : "size-2 bg-ink/20 hover:bg-ink/40")}>
+                className={cn("block rounded-full transition-all focus-visible:outline-offset-4", on ? "size-2.5 bg-accent" : "size-2 bg-line-strong hover:bg-muted")}>
                 <span className="sr-only">{label}</span>
               </a>
             </li>

@@ -21,7 +21,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-2xl">
           <Eyebrow>Contact the team</Eyebrow>
           <h1 className={cn(headingClass, "mt-3")}>Send us your question.</h1>
-          <p className="mt-4 mb-8 leading-7 text-slate-700">Tell us how the business is structured and what it needs connected.</p>
+          <p className="mt-4 mb-8 leading-7 text-body">Tell us how the business is structured and what it needs connected.</p>
           <Suspense fallback={<p role="status">Loading the form…</p>}>
             <ContactForm />
           </Suspense>

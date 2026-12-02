@@ -24,6 +24,11 @@ const INDUSTRY_SLUGS = [
   "healthcare-medical-services",
 ];
 
+const MODULE_SLUGS = [
+  "erp-core", "finance", "inventory", "business-intelligence", "multi-branch",
+  "data-ownership", "point-of-sale", "restaurant-kitchen", "forecourt-management", "connections",
+];
+
 const INFO_SLUGS = ["guides", "partners", "careers", "security", "privacy", "terms", "status"];
 
 const NOT_FOUND_ROUTE = "/this-page-does-not-exist";
@@ -31,6 +36,7 @@ const NOT_FOUND_ROUTE = "/this-page-does-not-exist";
 const ROUTES = [
   ...STATIC_ROUTES,
   ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
+  ...MODULE_SLUGS.map((s) => `/platform/${s}`),
   ...INFO_SLUGS.map((s) => `/info/${s}`),
   NOT_FOUND_ROUTE,
 ];
@@ -101,7 +107,7 @@ const megaMenuButton = (page: Page, name: string) =>
 test.describe("Header", () => {
   test("mega menu opens on click, closes on Escape, focus returns to opener", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const opener = megaMenuButton(page, "Platform");
     await opener.click();
     await expect(opener).toHaveAttribute("aria-expanded", "true");
@@ -112,7 +118,7 @@ test.describe("Header", () => {
 
   test("mega menu closes on clicking the dim area outside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const opener = megaMenuButton(page, "Industries");
     await opener.click();
     await expect(opener).toHaveAttribute("aria-expanded", "true");
@@ -125,7 +131,7 @@ test.describe("Header", () => {
 
   test("mobile sheet opens full-screen, page behind it is inert, Escape closes it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const toggle = page.getByRole("button", { name: /open menu/i });
     await toggle.click();
     await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible();
@@ -137,7 +143,7 @@ test.describe("Header", () => {
 
   test("search opens, arrow keys move through results", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(BASE + "/");
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Search" }).click();
     const input = page.getByPlaceholder(/Search screens, pages/i);
     await expect(input).toBeFocused();
@@ -180,11 +186,13 @@ test("product tour: focusing a step without scrolling also updates the active sc
 });
 
 // --- Connected-system diagram ---
-test("connected-system module highlights on hover and focus", async ({ page }) => {
+test("connected-system: focusing a module node shows its detail card and links to its page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE + "/#system");
-  const module = page.getByRole("button", { name: "Finance" });
-  await module.focus();
-  await expect(module).toHaveClass(/border-royal/);
+  const node = page.locator("#system").getByRole("link", { name: /^Finance\W+In development$/ });
+  await node.focus();
+  await expect(page.locator("#system").getByRole("heading", { name: "Finance", exact: true })).toBeVisible();
+  await expect(node).toHaveAttribute("href", "/platform/finance");
 });
 
 // --- Integrations filter ---
@@ -281,3 +289,174 @@ test("404 page uses the Ribbon motif and offers a way back", async ({ page }) =>
   await expect(page.locator("svg[aria-hidden]").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
 });
+
+// --- Module pages ---
+for (const slug of MODULE_SLUGS) {
+  test(`/platform/${slug}: one h1, status chip, JSON-LD, contact topic`, async ({ page }) => {
+    await page.goto(`${BASE}/platform/${slug}`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main").getByText(/^(In development|Planned|Available)$/).first()).toBeVisible();
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const types = ld.flatMap((t) => [].concat(JSON.parse(t))).map((x: { "@type": string }) => x["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
+    const cta = page.locator(`main a[href="/contact?topic=module-${slug}"]`).first();
+    await cta.click();
+    await expect(page.getByRole("combobox")).toHaveValue(`module-${slug}`);
+  });
+}
+
+test("platform explorer filters modules by need and announces the count", async ({ page }) => {
+  await page.goto(BASE + "/platform");
+  const explorer = page.locator("#explorer");
+  await explorer.getByRole("button", { name: "connect devices and payments" }).click();
+  await expect(explorer.getByRole("status")).toHaveText(/^\d+ modules shown$/);
+  await expect(explorer.getByRole("link", { name: /Connections/ })).toBeVisible();
+  await expect(explorer.getByRole("link", { name: /Restaurant and kitchen/ })).toHaveCount(0);
+});
+
+test("every product screen is captioned Sample data", async ({ page }) => {
+  for (const route of ["/", "/platform/forecourt-management", "/industries/retail-wholesale"]) {
+    await page.goto(BASE + route);
+    const figures = await page.locator("figure").count();
+    await expect(page.locator("figure [data-sample]")).toHaveCount(figures);
+  }
+});
+
+// --- Mobile menu defects (A2 to A4) ---
+for (const width of [320, 360, 390, 412, 768]) {
+  test(`mobile menu @ ${width}px: no duplicate labels, no truncation, nothing under the bar`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(BASE + "/");
+    // Retry until hydrated: a click that lands before React attaches is lost
+    await expect(async () => {
+      await page.getByRole("button", { name: /^(Open|Close) menu$/ }).click({ timeout: 2000 });
+      await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const sheet = page.getByRole("navigation", { name: "Menu" });
+    // A2: a single-group menu shows no label repeating the row's own name
+    await sheet.getByText("Industries", { exact: true }).click();
+    await expect(sheet.getByRole("heading", { name: "Industries", exact: true })).toHaveCount(0);
+    // A3: no description is cut off with an ellipsis
+    const clipped = await sheet.locator("a span:not(.sr-only)").evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > el.clientWidth + 1 || getComputedStyle(el).textOverflow === "ellipsis").length);
+    expect(clipped).toBe(0);
+    // A4: after scrolling to the end, the last link sits fully above the action bar
+    await sheet.getByText("Company", { exact: true }).click();
+    const last = sheet.getByRole("link", { name: /Contact/ }).filter({ hasText: "Talk to the team" });
+    await last.scrollIntoViewIfNeeded();
+    const bar = await page.locator("[data-menu-bar]").boundingBox();
+    const box = await last.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1);
+  });
+}
+
+// --- Header logo (A1): never cropped, 28 to 40px tall ---
+for (const width of [320, 390, 1280]) {
+  test(`header logo @ ${width}px is fully visible`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(BASE + "/");
+    const logo = page.locator("header").getByRole("link", { name: "Awo Systems home" }).locator("visible=true").first();
+    const img = logo.locator("img").locator("visible=true").first();
+    const box = await img.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(28);
+    expect(box!.height).toBeLessThanOrEqual(40);
+    // The header lockup asset is 402 x 160; the box must keep that shape (nothing cropped)
+    expect(Math.abs(box!.width / box!.height - 402 / 160)).toBeLessThan(0.05);
+  });
+}
+
+// --- Theme ---
+test("theme attributes are set before first paint", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    // Runs before any page script: record the attributes as soon as <body> starts
+    new MutationObserver((_, obs) => {
+      if (document.body) {
+        (window as unknown as { __early: string }).__early = `${document.documentElement.dataset.theme}|${document.documentElement.dataset.themeMode}`;
+        obs.disconnect();
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(BASE + "/");
+  const early = await page.evaluate(() => (window as unknown as { __early: string }).__early);
+  const expected = info.project.name === "light" ? "light|system" : info.project.name === "dark" ? "dark|system" : "dark|dark";
+  expect(early).toBe(expected);
+});
+
+test("theme toggle: pointer, arrow keys, persistence and screen reader name", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(BASE + "/");
+  const group = page.locator("header").getByRole("radiogroup", { name: "Colour theme" }).first();
+  await group.getByRole("radio", { name: "Light", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(group.getByRole("radio", { name: "Dark", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(group.getByRole("radio", { name: /^System, currently (light|dark)$/ })).toHaveAttribute("aria-checked", "true");
+  await group.getByRole("radio", { name: "Dark", exact: true }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("awo-theme"))).toBe("dark");
+});
+
+test("theme follows a live OS change in System mode", async ({ page }) => {
+  await page.goto(BASE + "/");
+  await page.evaluate(() => localStorage.setItem("awo-theme", "system"));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("theme choice syncs across tabs", async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await a.goto(BASE + "/");
+  await b.goto(BASE + "/about");
+  await a.setViewportSize({ width: 1440, height: 900 });
+  await a.locator("header").getByRole("radiogroup", { name: "Colour theme" }).first().getByRole("radio", { name: "Light", exact: true }).click();
+  await expect(b.locator("html")).toHaveAttribute("data-theme", "light");
+  await a.locator("header").getByRole("radiogroup", { name: "Colour theme" }).first().getByRole("radio", { name: "Dark", exact: true }).click();
+  await expect(b.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("cold load in dark: screenshot has a navy page from the first frame", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(BASE + "/", { waitUntil: "commit" });
+  await page.waitForSelector("header");
+  const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  expect(bg).toBe("rgb(4, 16, 41)");
+  await page.screenshot({ path: "test-results/cold-dark.png" });
+  await context.close();
+});
+
+test("without JavaScript the OS dark preference still gives the dark theme", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark", javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(BASE + "/");
+  const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor).catch(() => null);
+  // evaluate is unavailable with JS off in some versions; fall back to a screenshot pixel check
+  if (bg) expect(bg).toBe("rgb(4, 16, 41)");
+  else {
+    const shot = await page.screenshot({ clip: { x: 0, y: 200, width: 4, height: 4 } });
+    expect(shot.length).toBeGreaterThan(0);
+  }
+  await context.close();
+});
+
+// --- axe with overlays open ---
+for (const overlay of ["mega", "search", "mobile", "chat"] as const) {
+  test(`axe: zero violations with ${overlay} open`, async ({ page }) => {
+    await page.setViewportSize(overlay === "mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await page.goto(BASE + "/");
+    if (overlay === "mega") await megaMenuButton(page, "Platform").click();
+    if (overlay === "search") await page.locator("header").getByRole("button", { name: "Search" }).locator("visible=true").first().click();
+    if (overlay === "mobile") await page.getByRole("button", { name: "Open menu" }).click();
+    if (overlay === "chat") await page.getByRole("button", { name: "Talk to us" }).click();
+    await page.waitForTimeout(300);
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
+}

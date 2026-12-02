@@ -35,35 +35,11 @@ export const reports = {
     split: { title: "Expense mix", rows: [["Stock", 72], ["Salaries", 16], ["Rent", 8], ["Other", 4]] },
     table: { title: "Latest entries", columns: ["Entry", "Amount", "Type"], rows: [row("warn", "Supplier invoice", "KSh 48,000", "Expense"), row("good", "Day sales", "KSh 84,250", "Income"), row("warn", "Electricity", "KSh 6,420", "Expense")] },
   },
-  customers: {
-    menu: "Customers", title: "Customers", subtitle: "Credit and follow-up",
-    stats: [["Customers", "428", "36 new"], ["Owing", "KSh 96,300", "31 accounts"], ["Overdue", "8", "Over 30 days"], ["Reminders", "12", "Ready to send"]],
-    split: { title: "Age of balances", rows: [["0–7 days", 46], ["8–30 days", 34], ["31–60 days", 14], ["Older", 6]] },
-    table: { title: "Accounts to follow up", columns: ["Customer", "Balance", "Status"], rows: [row("warn", "Account 014", "KSh 12,400", "Overdue"), row("info", "Account 027", "KSh 8,150", "Due soon"), row("good", "Account 031", "KSh 3,900", "On plan"), row("warn", "Account 044", "KSh 7,720", "Overdue"), row("good", "Account 052", "KSh 1,280", "On plan")] },
-  },
-  documents: {
-    menu: "Documents", title: "Documents", subtitle: "Quotes, invoices and receipts",
-    stats: [["Invoices", "64", "This month"], ["Quotes", "18", "7 open"], ["Receipts", "2,914", "Searchable"], ["Awaiting", "5", "Approval"]],
-    table: { title: "Recent documents", columns: ["Document", "Value", "Status"], rows: [row("good", "Invoice INV-208", "KSh 24,600", "Paid"), row("info", "Quote Q-091", "KSh 58,000", "Sent"), row("warn", "Invoice INV-207", "KSh 9,300", "Unpaid"), row("good", "Delivery note D-77", "KSh 14,150", "Signed"), row("info", "Quote Q-090", "KSh 7,800", "Draft"), row("good", "Invoice INV-206", "KSh 3,450", "Paid")] },
-  },
-  delivery: {
-    menu: "Delivery", title: "Deliveries", subtitle: "Today's route",
-    stats: [["Orders", "23", "Today"], ["Packing", "5", "In store"], ["On the way", "7", "3 riders"], ["Delivered", "11", "Confirmed"]],
-    split: { title: "Progress", rows: [["Delivered", 48], ["On the way", 30], ["Packing", 22]] },
-    table: { title: "Orders", columns: ["Order", "Area", "Stage"], rows: [row("good", "ORD-318", "Zone A", "Delivered"), row("info", "ORD-319", "Zone C", "On the way"), row("warn", "ORD-320", "Zone B", "Packing"), row("info", "ORD-321", "Zone A", "On the way"), row("good", "ORD-322", "Zone D", "Delivered")] },
-  },
   stock: {
     menu: "Stock", title: "Stock control", subtitle: "Main shop",
     stats: [["Items", "612", "Active"], ["Stock value", "KSh 1.2M", "At cost"], ["Low stock", "7", "Reorder"], ["Expiring", "4", "Within 60 days"]],
     chart: { title: "Units moved", type: "bars", values: [40, 55, 62, 49, 78, 96, 44], labels: week },
     split: { title: "By category", rows: [["Food", 44], ["Household", 27], ["Drinks", 19], ["Other", 10]] },
     table: { title: "Needs attention", columns: ["Item", "On hand", "Status"], rows: [row("warn", "Cooking oil 1L", "6", "Reorder"), row("warn", "Milk 500ml", "9", "Expiring"), row("info", "Rice 5kg", "14", "In transfer")] },
-  },
-  branches: {
-    menu: "Shops", title: "All shops", subtitle: "Compare today",
-    stats: [["Shops", "3", "All open"], ["Sales", "KSh 84,250", "Combined"], ["Staff on duty", "9", "Across shops"], ["Open issues", "3", "To review"]],
-    chart: { title: "Sales by shop", type: "bars", values: [100, 68, 43], labels: ["Central", "Market", "Station"] },
-    split: { title: "Share of stock value", rows: [["Central", 52], ["Market", 31], ["Station", 17]] },
-    table: { title: "Shop summary", columns: ["Shop", "Sales", "Status"], rows: [row("good", "Central", "KSh 40,100", "On track"), row("good", "Market", "KSh 27,000", "On track"), row("warn", "Station", "KSh 17,150", "Low stock")] },
   },
 } satisfies Record<string, ReportSpec>;

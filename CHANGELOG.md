@@ -1,5 +1,55 @@
 # Changelog
 
+## Modules, module pages and light / dark / system theme
+
+### Fixes (phone screenshots)
+
+- Header logo no longer cropped: new light and dark wordmark exports with padding and a fixed
+  402 x 160 aspect ratio (`scripts/brand-assets.mjs`), checked at 28 to 40px in both themes.
+- Mobile menu: a group no longer repeats its own name as a label; descriptions are short
+  (60 characters at most) and wrap instead of being cut off; the Contact / Book a demo bar sits
+  below the scrolling list (never on top of it) with `env(safe-area-inset-bottom)` padding.
+- `devIndicators: false`, so the dev badge cannot cover fixed UI.
+- The chat button's green "online" dot is gone: nobody is online behind it.
+
+### Theme
+
+- System (default), Light and Dark, stored under `awo-theme`, applied before first paint by a
+  head script, following the OS live and syncing across tabs; no-JS dark through the media query.
+- All colour moved to semantic tokens in `globals.css` (see README, "Theme"); no hex values in
+  components. Product screens have their own tokens. Navy bands stay navy and distinct from the
+  dark page. `ThemeToggle` (radio group with arrow keys) in the header, mobile menu and footer.
+
+### Modules
+
+- `src/content/modules.ts` and `status.ts`: ten modules in three groups, each with a status.
+  Nothing is "Available".
+- `/platform`: diagram, module explorer filtered by need, industries x modules matrix.
+- `/platform/[slug]`: thirteen-section module page with breadcrumb and FAQ JSON-LD and its own OG
+  image; added to the sitemap, search (modules and every capability), footer and contact topics
+  (`?topic=module-<slug>`).
+- Home: the diagram shows the real modules with links and status; the product tour covers point of
+  sale, shift close, wetstock, finance and the group view; new "Modules at a glance" band;
+  integrations come from the Connections module, with no brand names.
+- Industry pages: "Modules used" strip, statuses on the detail cards, and industry-specific parts
+  without source documents listed as Planned.
+- Ten new product screens: shift close, tank reconciliation, exception register, customer
+  statement, stock count, kitchen display, station comparison, audit trail, offline till,
+  integration inbox. Every screen is captioned "Sample data".
+
+### Quality
+
+- Playwright runs in three theme setups; new tests for module pages, explorer, mobile menu fixes,
+  header logo, theme toggle, live OS change, cross-tab sync, pre-paint attributes, cold dark load,
+  no-JS dark, and axe with overlays open.
+- `qa/content-audit.mjs`, `scripts/claims-register.mjs` (`docs/content-claims.md`),
+  `qa/screenshots.mjs` (`docs/screenshots/`).
+- Owner design documents live in `docs/source/`, git-ignored because the repository is public.
+- Performance, production build, local server, median of three loads (uncompressed bytes):
+  home JS 583 KB to 679 KB, home total 1134 KB to 1324 KB, home LCP about 190 ms in both;
+  /platform JS 583 KB to 700 KB. The increase is the module content shipped to the client
+  components (diagram, explorer, contact topics).
+
 ## Build tooling and CI
 
 - `scripts/run.mjs` replaces hardcoded `next dev --webpack` / `next build --webpack` with a

@@ -6,3 +6,6 @@ next-env.d.ts
 *.tsbuildinfo
 /playwright-report/
 /test-results/
+
+# Owner design documents: internal, never published (repo is public)
+/docs/source/

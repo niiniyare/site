@@ -20,25 +20,25 @@ export function ForecourtScreen() {
   return (
     <Shell active="Forecourt" title="Forecourt" subtitle="Shift 2 · 14:00–22:00">
       <div className="grid grid-cols-4 gap-3">
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Litres sold</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">{totalLitres.toLocaleString("en-KE")} L</p>
-          <p className="text-[10px] text-royal">This shift</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Litres sold</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">{totalLitres.toLocaleString("en-KE")} L</p>
+          <p className="text-[10px] text-accent-text">This shift</p>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Pump sales</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">KSh 544,000</p>
-          <p className="text-[10px] text-royal">4 pumps active</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Pump sales</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">KSh 544,000</p>
+          <p className="text-[10px] text-accent-text">4 pumps active</p>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Tanks needing attention</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">1</p>
-          <p className="text-[10px] text-[#8a4a00]">Variance over 3%</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Tanks needing attention</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">1</p>
+          <p className="text-[10px] text-warn">Variance over 3%</p>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Shift status</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">Open</p>
-          <p className="text-[10px] text-slate-500">Close not yet run</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Shift status</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">Open</p>
+          <p className="text-[10px] text-screen-muted">Close not yet run</p>
         </div>
       </div>
 
@@ -47,9 +47,9 @@ export function ForecourtScreen() {
           <div className="space-y-2">
             {pumps.map((p) => (
               <div key={p.name} className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-slate-800">{p.name}</span>
-                <span className="text-slate-500">{p.litres} L</span>
-                <span className="font-bold text-slate-900">{p.sales}</span>
+                <span className="font-semibold text-screen-ink">{p.name}</span>
+                <span className="text-screen-muted">{p.litres} L</span>
+                <span className="font-bold text-screen-ink">{p.sales}</span>
               </div>
             ))}
           </div>
@@ -58,8 +58,8 @@ export function ForecourtScreen() {
           <div className="space-y-2">
             {tanks.map((t) => (
               <div key={t.name} className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="min-w-0 flex-1 truncate font-semibold text-slate-800">{t.name}</span>
-                <span className="text-slate-500">{t.dip}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-screen-ink">{t.name}</span>
+                <span className="text-screen-muted">{t.dip}</span>
                 <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", badgeTone[t.tone])}>{t.variance}</span>
               </div>
             ))}
@@ -70,16 +70,16 @@ export function ForecourtScreen() {
       <Panel title="Shift close summary" className="flex-1">
         <div className="grid grid-cols-3 gap-4 text-[11px]">
           <div>
-            <p className="text-slate-500">Pump sales recorded</p>
-            <p className="mt-1 text-sm font-bold text-slate-900">KSh 544,000</p>
+            <p className="text-screen-muted">Pump sales recorded</p>
+            <p className="mt-1 text-sm font-bold text-screen-ink">KSh 544,000</p>
           </div>
           <div>
-            <p className="text-slate-500">Cash and mobile money counted</p>
-            <p className="mt-1 text-sm font-bold text-slate-900">KSh 541,200</p>
+            <p className="text-screen-muted">Cash and mobile money counted</p>
+            <p className="mt-1 text-sm font-bold text-screen-ink">KSh 541,200</p>
           </div>
           <div>
-            <p className="text-slate-500">Difference to review</p>
-            <p className="mt-1 text-sm font-bold text-[#8a4a00]">KSh 2,800</p>
+            <p className="text-screen-muted">Difference to review</p>
+            <p className="mt-1 text-sm font-bold text-warn">KSh 2,800</p>
           </div>
         </div>
       </Panel>

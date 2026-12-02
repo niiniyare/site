@@ -7,7 +7,7 @@ export const sectionSpacing = "py-20 sm:py-24 lg:py-28";
 /** A short italic tagline-style accent line, not the old dot+uppercase eyebrow. */
 export function Eyebrow({ children, light, className }: { children: ReactNode; light?: boolean; className?: string }) {
   return (
-    <p className={cn("text-sm font-semibold italic", light ? "text-cyan" : "text-royal", className)}>
+    <p className={cn("text-sm font-semibold italic", light ? "text-inverse-accent" : "text-accent-text", className)}>
       {children}
     </p>
   );
@@ -29,7 +29,7 @@ export function SectionHeading({ eyebrow, title, lead, id, children }: {
     <div className="max-w-2xl">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 id={id} className={cn(headingClass, "mt-3")}>{title}</h2>
-      <p className="mt-5 max-w-xl text-base leading-[1.7] text-slate-700 sm:text-[1.0625rem]">{lead}</p>
+      <p className="mt-5 max-w-xl text-base leading-[1.7] text-body sm:text-[1.0625rem]">{lead}</p>
       {children}
     </div>
   );

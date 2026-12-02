@@ -1,14 +1,16 @@
 import {
-  Banknote, Boxes, Briefcase, CircleHelp, Database, FileText, Handshake,
-  LayoutGrid, Lock, Network, Store, UserRound, type LucideIcon,
+  Briefcase, CircleHelp, Database, FileText, Handshake, Lock, UserRound, type LucideIcon,
 } from "lucide-react";
 import { industries } from "./industries";
+import { moduleGroups, moduleHref, modules, statusOf } from "./modules";
+import type { Status } from "./status";
 
 export interface NavLink {
   label: string;
   href: string;
   description?: string;
   icon?: LucideIcon;
+  status?: Status;
 }
 
 export interface LinkGroup {
@@ -16,19 +18,22 @@ export interface LinkGroup {
   links: NavLink[];
 }
 
-export const platformLinks: NavLink[] = [
-  { label: "ERP core", href: "/platform#erp-core", description: "Operations, finance, inventory and insight in one record.", icon: Network },
-  { label: "Finance", href: "/platform#finance", description: "Reliable, consistent financial data as the business trades.", icon: Banknote },
-  { label: "Inventory", href: "/platform#inventory", description: "Stock levels, movement and valuation, connected to sales.", icon: Boxes },
-  { label: "Business intelligence", href: "/platform#business-intelligence", description: "Read the business without a recount.", icon: LayoutGrid },
-  { label: "Multi-branch", href: "/platform#multi-branch", description: "Compare branches and subsidiaries side by side.", icon: Store },
-  { label: "Data ownership", href: "/platform#data-ownership", description: "The business keeps control of its own data.", icon: Lock },
-];
+/** Module links in their menu groups: Core, Sales and operations, Connections. */
+export const platformGroups: LinkGroup[] = moduleGroups.map((g) => ({
+  heading: g.label,
+  links: modules.filter((m) => m.group === g.id).map((m) => ({
+    label: m.navLabel,
+    href: moduleHref(m.slug),
+    description: m.short,
+    icon: m.icon,
+    status: statusOf(m.slug),
+  })),
+}));
 
 export const industryLinks: NavLink[] = industries.map((i) => ({
   label: i.title,
   href: `/industries/${i.slug}`,
-  description: i.capability,
+  description: i.short,
 }));
 
 export const guideLinks: NavLink[] = [
@@ -58,7 +63,7 @@ export const mainNav: ({ label: string; href: string } | { label: string; menu: 
 ];
 
 export const menuGroups: Record<MenuId, LinkGroup[]> = {
-  platform: [{ heading: "Platform", links: platformLinks }],
+  platform: platformGroups,
   industries: [{ heading: "Industries", links: industryLinks }],
   resources: [
     { heading: "Learn", links: guideLinks },
@@ -73,6 +78,7 @@ export const sectionNav = [
   { id: "system", label: "One system" },
   { id: "industries", label: "Industries" },
   { id: "tour", label: "Product tour" },
+  { id: "modules", label: "Modules" },
   { id: "principles", label: "Principles" },
   { id: "who-for", label: "Who it's for" },
   { id: "integrations", label: "Integrations" },
@@ -83,12 +89,12 @@ export const sectionNav = [
 
 export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
-    title: "Platform",
-    links: platformLinks.map(({ label, href }) => ({ label, href })),
+    title: "Modules",
+    links: [{ label: "Platform overview", href: "/platform" }, ...modules.map((m) => ({ label: m.navLabel, href: moduleHref(m.slug) }))],
   },
   {
     title: "Industries",
-    links: industryLinks.slice(0, 6).map(({ label, href }) => ({ label, href })),
+    links: [...industryLinks.map(({ label, href }) => ({ label, href })), { label: "All industries", href: "/industries" }],
   },
   {
     title: "Company",

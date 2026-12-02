@@ -33,11 +33,11 @@ export function ShareRow() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="mr-1 text-xs text-slate-300">Share</span>
+      <span className="mr-1 text-xs text-inverse-muted">Share</span>
       <a className={tile} aria-label="Share on WhatsApp" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" aria-hidden /></a>
       <a className={tile} aria-label="Share by email" href={`mailto:?subject=${encodeURIComponent(site.name)}&body=${encodeURIComponent(text)}`}><Mail className="size-4" aria-hidden /></a>
       <button type="button" className={tile} aria-label="Copy site link" onClick={copy}>
-        {copied ? <Check className="size-4 text-emerald-300" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+        {copied ? <Check className="size-4 text-inverse-accent" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
       </button>
       <span role="status" className="sr-only">{copied ? "Link copied" : ""}</span>
     </div>

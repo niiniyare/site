@@ -19,7 +19,7 @@ export default function IndustriesPage() {
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Industries</Eyebrow>
           <h1 className={cn(headingClass, "mt-3")}>Ten industries, one connected system.</h1>
-          <p className="mt-5 text-base leading-7 text-slate-700 sm:text-[1.0625rem]">
+          <p className="mt-5 text-base leading-7 text-body sm:text-[1.0625rem]">
             Each industry gets the records and workflows it actually needs, built on the same ERP core.
           </p>
         </div>

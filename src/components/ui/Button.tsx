@@ -4,17 +4,16 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full text-[0.8125rem] font-semibold whitespace-nowrap transition duration-200 hover:-translate-y-px active:translate-y-0";
 
 /**
- * Primary = royal pill, secondary = navy outline, on-dark = white pill.
- * White text only ever sits on royal/royal-pressed/ink — never on cyan,
- * which fails contrast at this weight (checked: ~2.2:1, well under the
- * 3:1 UI-component floor).
+ * brand = accent pill, navy = ink pill (navy in light, near-white in dark),
+ * outline = hairline pill, white / ghostLight = for the navy inverse bands.
+ * Text on the accent fill always uses --on-accent, which is white on the
+ * light-theme blue and navy on the lighter dark-theme blue, so both pass AA.
  */
 const variants = {
-  brand: "bg-royal text-white hover:bg-royal-pressed",
-  navy: "bg-brand-950 text-white shadow-[0_10px_22px_-12px_rgb(10_35_71/0.8)] hover:bg-ink/90",
-  sky: "bg-royal-pressed text-white hover:bg-brand-950",
-  outline: "border border-ink/25 bg-white text-ink hover:border-royal hover:text-royal",
-  white: "bg-white text-ink hover:bg-white/90",
+  brand: "bg-accent text-on-accent hover:bg-accent-hover",
+  navy: "bg-ink text-bg hover:opacity-90",
+  outline: "border border-line-strong bg-surface text-ink hover:border-accent hover:text-accent-text",
+  white: "bg-white text-inverse hover:bg-white/90",
   ghostLight: "border border-white/35 bg-white/8 text-white hover:bg-white/15",
 } as const;
 

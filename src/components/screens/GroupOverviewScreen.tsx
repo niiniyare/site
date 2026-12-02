@@ -12,33 +12,33 @@ export function GroupOverviewScreen() {
   return (
     <Shell active="Group" title="Group overview" subtitle="Sample Group Holdings · today">
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Subsidiaries</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">{subsidiaries.length}</p>
-          <p className="text-[10px] text-royal">Consolidated</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Subsidiaries</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">{subsidiaries.length}</p>
+          <p className="text-[10px] text-accent-text">Consolidated</p>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Group sales</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">KSh {total.toFixed(1)}M</p>
-          <p className="text-[10px] text-royal">Today, combined</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Group sales</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">KSh {total.toFixed(1)}M</p>
+          <p className="text-[10px] text-accent-text">Today, combined</p>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-white p-3">
-          <p className="text-[11px] font-semibold text-slate-500">Branches</p>
-          <p className="mt-0.5 text-lg font-semibold text-slate-900">6</p>
-          <p className="text-[10px] text-slate-500">Across the group</p>
+        <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
+          <p className="text-[11px] font-semibold text-screen-muted">Branches</p>
+          <p className="mt-0.5 text-lg font-semibold text-screen-ink">6</p>
+          <p className="text-[10px] text-screen-muted">Across the group</p>
         </div>
       </div>
 
       <div className="grid flex-1 grid-cols-3 gap-3">
         {subsidiaries.map((sub) => (
           <Panel key={sub.name} title={sub.name} className="flex-1">
-            <p className="text-xs text-slate-500">Sales today</p>
-            <p className="text-sm font-bold text-slate-900">KSh {sub.salesM.toFixed(2)}M</p>
-            <div className="mt-2.5 space-y-1.5 border-t border-ink/10 pt-2.5">
+            <p className="text-xs text-screen-muted">Sales today</p>
+            <p className="text-sm font-bold text-screen-ink">KSh {sub.salesM.toFixed(2)}M</p>
+            <div className="mt-2.5 space-y-1.5 border-t border-screen-line pt-2.5">
               {sub.branches.map(([name, sales]) => (
                 <div key={name} className="flex items-center justify-between text-[11px]">
-                  <span className="truncate text-slate-700">{name}</span>
-                  <span className="font-semibold text-slate-900">{sales}</span>
+                  <span className="truncate text-screen-text">{name}</span>
+                  <span className="font-semibold text-screen-ink">{sales}</span>
                 </div>
               ))}
             </div>

@@ -5,6 +5,7 @@ import { ConnectedSystem } from "@/components/sections/ConnectedSystem";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { Industries } from "@/components/sections/Industries";
+import { ModulesGlance } from "@/components/sections/ModulesGlance";
 import { Integrations } from "@/components/sections/Integrations";
 import { Outcomes } from "@/components/sections/Outcomes";
 import { Philosophy } from "@/components/sections/Philosophy";
@@ -24,6 +25,7 @@ export default function HomePage() {
       <ConnectedSystem />
       <Industries />
       <ProductTour />
+      <ModulesGlance />
       <Principles />
       <WhoItsFor />
       <Integrations />

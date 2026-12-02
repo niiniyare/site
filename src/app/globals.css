@@ -1,44 +1,223 @@
 @import "tailwindcss";
 
-@theme {
+/*
+ * Theme: three modes (System, Light, Dark), one set of semantic tokens.
+ *
+ * - The inline script in layout.tsx sets data-theme="light|dark" (resolved)
+ *   and data-theme-mode="system|light|dark" (the visitor's choice) on <html>
+ *   before first paint.
+ * - With JavaScript off, data-theme is never set, so the media query below
+ *   follows the operating system.
+ * - Light values are written once (in :root), dark values once (in the
+ *   `dark` variant block). Components only ever use the semantic utilities
+ *   (bg-surface, text-muted, border-line, ...), never raw colours.
+ *
+ * To add a colour: add a raw token to both blocks below, then expose it in
+ * the @theme block. See README "Theme tokens".
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces */
+  --bg: #ffffff;
+  --bg-tint: #f2f5fa;
+  --surface: #ffffff;
+  --surface-2: #f4f7fb;
+  --border: #dde3ec;
+  --border-strong: #aab6c8;
+  --scrim: rgb(10 35 71 / 0.32);
+
+  /* Text */
+  --text: #0a2347;
+  --text-body: #3b4a62;
+  --text-muted: #56677f;
+
+  /* Accent: fills (buttons, active states) and readable accent text */
+  --accent: #0a5cff;
+  --accent-hover: #0b4fd1;
+  --accent-text: #0a52e6;
+  --on-accent: #ffffff;
+  --accent-soft: #eaf2ff;
+  --accent-line: #c6daff;
+  --focus: #0a5cff;
+  --selection: #c6daff;
+
+  /* Status: text-level colours, AA on surface and surface-2 */
+  --status-ok: #1a6b18;
+  --status-warn: #8a4a00;
+  --status-bad: #b2212e;
+
+  /* Inverse: the full-bleed navy bands, navy in both themes */
+  --inverse-from: #041029;
+  --inverse-via: #0a2347;
+  --inverse-to: #0b2a52;
+  --inverse-text: #ffffff;
+  --inverse-muted: #c3cfe2;
+  --inverse-accent: #00c2ff;
+  --inverse-line: rgb(255 255 255 / 0.12);
+  --inverse-glow: rgb(0 194 255 / 0.16);
+  --inverse-glow-2: rgb(10 92 255 / 0.14);
+
+  /* Elevation: soft shadows in light, borders and glows in dark */
+  --shadow-card: 0 1px 2px rgb(10 35 71 / 0.04), 0 14px 34px -18px rgb(10 35 71 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(10 35 71 / 0.06), 0 22px 44px -18px rgb(10 92 255 / 0.28);
+  --shadow-frame: 0 32px 70px -30px rgb(4 16 41 / 0.45);
+
+  /* Product screens: their own small palette so they look native in both themes */
+  --screen-bg: #f6f8fc;
+  --screen-panel: #ffffff;
+  --screen-line: #e3e8f0;
+  --screen-grid: #e7ebf2;
+  --screen-ink: #0a2347;
+  --screen-text: #3b4a62;
+  --screen-muted: #56677f;
+  --screen-active: #0a2347;
+  --screen-on-active: #ffffff;
+  --screen-hero: #0a2347;
+  --screen-hero-text: #c3cfe2;
+  --screen-chart: #0a5cff;
+  --screen-on-chart: #ffffff;
+  --screen-chart-2: #00a6dc;
+  --screen-chart-soft: #b9d1ff;
+  --screen-chart-3: #e0303f;
+
+  /* Ribbon art: fixed brand colours from the logo, readable on both backgrounds */
+  --ribbon-green: #2db52a;
+  --ribbon-orange: #ff8a00;
+  --ribbon-red: #f2303f;
+  --ribbon-cyan: #00c2ff;
+  --ribbon-royal: #0a5cff;
+}
+
+:root {
+  @variant dark {
+    color-scheme: dark;
+
+    --bg: #041029;
+    --bg-tint: #06163a;
+    --surface: #0b1b3b;
+    --surface-2: #11254b;
+    --border: #1e3461;
+    --border-strong: #3a5488;
+    --scrim: rgb(1 6 18 / 0.62);
+
+    --text: #eef3fb;
+    --text-body: #c2cee2;
+    --text-muted: #9aaccb;
+
+    --accent: #5b97ff;
+    --accent-hover: #7cadff;
+    --accent-text: #86b4ff;
+    --on-accent: #041029;
+    --accent-soft: #12295a;
+    --accent-line: #2a4a86;
+    --focus: #86b4ff;
+    --selection: #2a4a86;
+
+    --status-ok: #63d47d;
+    --status-warn: #ffb357;
+    --status-bad: #ff8d97;
+
+    /* A lighter, bluer navy than the page, so the bands still read as bands */
+    --inverse-from: #0a1f47;
+    --inverse-via: #0d2a5e;
+    --inverse-to: #0f3373;
+    --inverse-glow: rgb(0 194 255 / 0.22);
+    --inverse-glow-2: rgb(91 151 255 / 0.2);
+
+    --shadow-card: 0 0 0 1px rgb(134 180 255 / 0.04);
+    --shadow-lift: 0 0 0 1px rgb(134 180 255 / 0.28), 0 18px 40px -22px rgb(91 151 255 / 0.45);
+    --shadow-frame: 0 0 0 1px rgb(134 180 255 / 0.1), 0 30px 70px -36px rgb(0 0 0 / 0.8);
+
+    --screen-bg: #07152f;
+    --screen-panel: #0d1f42;
+    --screen-line: #1c335f;
+    --screen-grid: #1a2f58;
+    --screen-ink: #eef3fb;
+    --screen-text: #c2cee2;
+    --screen-muted: #9aaccb;
+    --screen-active: #1f3f7d;
+    --screen-on-active: #ffffff;
+    --screen-hero: #12306a;
+    --screen-hero-text: #c9d6ec;
+    --screen-chart: #5b97ff;
+    --screen-on-chart: #041029;
+    --screen-chart-2: #2fd0ff;
+    --screen-chart-soft: #24467f;
+    --screen-chart-3: #ff8d97;
+  }
+}
+
+@theme inline {
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Awo Systems brand scale: sampled from the owner's logo files (see
-     docs/superpowers/specs/2026-12-01-awo-systems-rebrand-design.md). Royal
-     blue anchors the 700/950 shades that most existing brand-* utilities use,
-     so every pre-existing brand-700/brand-950 class resolves to the new
-     identity instead of the old indigo. */
-  --color-brand-50: #eaf2ff;
-  --color-brand-100: #d6e6ff;
-  --color-brand-200: #adccff;
-  --color-brand-300: #7fb0ff;
-  --color-brand-500: #0a5cff;
-  --color-brand-600: #0b4fd1;
-  --color-brand-700: #0a46b8;
-  --color-brand-800: #0a3a94;
-  --color-brand-900: #0a2d6e;
-  --color-brand-950: #0a2347;
+  --color-bg: var(--bg);
+  --color-bg-tint: var(--bg-tint);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-scrim: var(--scrim);
 
-  --color-ink: #0a2347;
-  --color-deep: #041029;
-  --color-accent: #0a5cff;
+  --color-ink: var(--text);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
 
-  --color-royal: #0a5cff;
-  --color-royal-pressed: #0b4fd1;
-  --color-cyan: #00c2ff;
-  --color-ok: #2db52a;
-  --color-ok-light: #7ed321;
-  --color-warn: #ff8a00;
-  --color-danger: #f2303f;
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-focus: var(--focus);
 
+  --color-ok: var(--status-ok);
+  --color-warn: var(--status-warn);
+  --color-bad: var(--status-bad);
+
+  --color-inverse: var(--inverse-via);
+  --color-inverse-deep: var(--inverse-from);
+  --color-inverse-text: var(--inverse-text);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-accent: var(--inverse-accent);
+  --color-inverse-line: var(--inverse-line);
+
+  --color-screen: var(--screen-bg);
+  --color-screen-panel: var(--screen-panel);
+  --color-screen-line: var(--screen-line);
+  --color-screen-ink: var(--screen-ink);
+  --color-screen-text: var(--screen-text);
+  --color-screen-muted: var(--screen-muted);
+  --color-screen-active: var(--screen-active);
+  --color-screen-on-active: var(--screen-on-active);
+  --color-screen-on-chart: var(--screen-on-chart);
+  --color-screen-hero: var(--screen-hero);
+  --color-screen-hero-text: var(--screen-hero-text);
+  --color-screen-chart: var(--screen-chart);
+  --color-screen-chart-2: var(--screen-chart-2);
+  --color-screen-chart-soft: var(--screen-chart-soft);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-frame: var(--shadow-frame);
+}
+
+@theme {
   --radius-card: 1.25rem;
   --radius-panel: 1.5rem;
   --radius-pill: 999px;
   --radius-input: 0.75rem;
-
-  --shadow-card: 0 1px 2px rgb(10 35 71 / 0.04), 0 14px 34px -18px rgb(10 35 71 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(10 35 71 / 0.06), 0 22px 44px -18px rgb(10 92 255 / 0.28);
-  --shadow-frame: 0 32px 70px -30px rgb(4 16 41 / 0.45);
 
   --animate-swap: swap 0.35s ease-out both;
   --animate-drop: drop 0.18s ease-out both;
@@ -73,26 +252,38 @@
 :root {
   /* Matches the sticky header's height, so #hash targets stop clear of it. */
   --header-h: 3.5rem;
+  /* The mobile menu's fixed action bar: 44px buttons plus padding. */
 }
 @media (min-width: 80rem) {
   :root { --header-h: 4rem; }
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    scrollbar-color: var(--border-strong) var(--bg);
+  }
   body {
-    @apply bg-white font-sans text-slate-600 antialiased;
+    @apply bg-bg font-sans text-body antialiased;
   }
   h1, h2, h3, h4 {
     @apply text-ink;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
+  ::selection { background: var(--selection); color: var(--text); }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
   .on-dark :focus-visible { outline-color: #7dd3fc; }
+  hr { border-color: var(--border); }
+  code, kbd {
+    @apply rounded bg-surface-2 px-1 py-0.5 text-[0.9em] text-ink;
+  }
+  input, textarea, select { color-scheme: inherit; }
+  dialog::backdrop { background: var(--scrim); }
   button { cursor: pointer; }
   button:disabled { cursor: default; }
   /* Lock page scroll while a dialog is open */
@@ -104,6 +295,11 @@
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
+}
+
+/* The full-bleed navy band, the same "inverse" surface in both themes. */
+@utility bg-inverse-band {
+  background-image: linear-gradient(145deg, var(--inverse-from) 0%, var(--inverse-via) 58%, var(--inverse-to) 100%);
 }
 
 /*

@@ -1,11 +1,12 @@
 import { cn } from "@/lib/cn";
 
+/** Fixed logo colours (globals.css --ribbon-*), bright enough for both themes. */
 const strokes = {
-  green: "var(--color-ok)",
-  orange: "var(--color-warn)",
-  red: "var(--color-danger)",
-  cyan: "var(--color-cyan)",
-  royal: "var(--color-royal)",
+  green: "var(--ribbon-green)",
+  orange: "var(--ribbon-orange)",
+  red: "var(--ribbon-red)",
+  cyan: "var(--ribbon-cyan)",
+  royal: "var(--ribbon-royal)",
 };
 
 /**
