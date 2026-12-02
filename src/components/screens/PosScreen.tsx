@@ -48,7 +48,7 @@ export function PosScreen() {
               onClick={() => change(p.name, 1)}
               aria-label={`Add ${p.name}, KSh ${p.price}`}
               className={cn(
-                "rounded-xl border border-slate-200 bg-white p-2.5 text-left transition hover:border-brand-500 hover:shadow-card active:scale-95",
+                "rounded-xl border border-ink/10 bg-white p-2.5 text-left transition hover:border-brand-500 hover:shadow-card active:scale-95",
                 i > 5 && "hidden sm:block",
               )}
             >
@@ -60,7 +60,7 @@ export function PosScreen() {
             </button>
           ))}
         </div>
-        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-slate-200 bg-white p-3">
+        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-ink/10 bg-white p-3">
           <p className="text-xs font-bold text-slate-900">Current sale</p>
           <ul className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
             {!lines.length && <li className="py-4 text-center text-xs">Tap a product to add it.</li>}
@@ -86,14 +86,14 @@ export function PosScreen() {
             {methods.map((m) => (
               <button key={m} type="button" aria-pressed={m === method} onClick={() => setMethod(m)}
                 className={cn("flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-bold",
-                  m === method ? "border-brand-700 bg-brand-50 text-brand-800" : "border-slate-200")}>
+                  m === method ? "border-brand-700 bg-brand-50 text-brand-800" : "border-ink/10")}>
                 {m}
               </button>
             ))}
           </div>
           <div className="mt-2 flex gap-1.5">
             <button type="button" disabled={!total} aria-label="Clear sale" onClick={() => { setCart({}); setMessage(""); }}
-              className="grid w-10 place-items-center rounded-lg border border-slate-200 disabled:opacity-40">
+              className="grid w-10 place-items-center rounded-lg border border-ink/10 disabled:opacity-40">
               <Trash2 className="size-3.5" />
             </button>
             <button type="button" disabled={!total}
@@ -102,7 +102,7 @@ export function PosScreen() {
               Complete demo sale
             </button>
           </div>
-          <p role="status" className={cn("text-[11px] font-semibold text-emerald-700", message && "mt-1.5")}>{message}</p>
+          <p role="status" className={cn("text-[11px] font-semibold text-[#1a6b18]", message && "mt-1.5")}>{message}</p>
         </div>
       </div>
     </Shell>

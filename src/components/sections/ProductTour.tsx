@@ -17,8 +17,9 @@ export function ProductTour() {
   const refs = useRef<Record<string, HTMLLIElement | null>>({});
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    // Swapping which step's screen is shown is a content change, not motion —
+    // it stays on even when prefers-reduced-motion is set (only the sticky
+    // card's own transition, if any, needs to respect it).
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);

@@ -17,8 +17,8 @@ function Chart({ chart }: { chart: NonNullable<ReportSpec["chart"]> }) {
         </div>
       ) : (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="min-h-0 w-full flex-1">
-          <polygon points={`0,100 ${points} 100,100`} fill="#eef2ff" />
-          <polyline points={points} fill="none" stroke="#4338ca" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <polygon points={`0,100 ${points} 100,100`} fill="#eaf2ff" />
+          <polyline points={points} fill="none" stroke="#0a5cff" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
       <div className="mt-1.5 flex justify-between gap-3 px-1 text-[10px] text-slate-500">
@@ -35,7 +35,7 @@ export function ReportScreen({ spec }: { spec: ReportSpec }) {
     <Shell active={spec.menu} title={spec.title} subtitle={spec.subtitle}>
       <div className="grid grid-cols-4 gap-3">
         {stats.map(([label, value, note]) => (
-          <div key={label} className="rounded-xl border border-slate-200 bg-white p-3">
+          <div key={label} className="rounded-xl border border-ink/10 bg-white p-3">
             <p className="text-[11px] font-semibold text-slate-500">{label}</p>
             <p className="mt-0.5 text-lg font-semibold whitespace-nowrap text-slate-900">{value}</p>
             <p className="text-[10px] text-brand-700">{note}</p>

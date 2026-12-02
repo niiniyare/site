@@ -46,7 +46,7 @@ export const industries: Industry[] = [
     heroLead: "Keep pump sales, tank levels and station accounts in one record, so variance is visible the day it happens.",
     connects: ["Pump readings and fuel sales", "Tank dips and wetstock variance", "Shift close and cash reconciliation", "Station accounting"],
     steps: ["Pump readings and tank dips are logged at shift close.", "Wetstock variance is calculated against book stock.", "Station accounts reconcile sales, variance and cash together."],
-    screen: "stock",
+    screen: "forecourt",
     related: ["distribution-supply-chain", "retail-wholesale"],
     faq: [
       { q: "Does this connect to pump controllers directly?", a: "That integration is planned, not live. The design is built to receive pump and tank readings; ask the team for current status." },
