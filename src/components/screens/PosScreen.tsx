@@ -19,6 +19,15 @@ const products = [
 
 const methods = ["Cash", "Mobile money", "Credit"];
 
+/**
+ * 44px, not 24px: `.screen` renders this layout at a fixed logical size and
+ * scales it down with a transform, so a control's on-screen size is its logical
+ * size times that scale (as low as ~0.56 in the product tour's column). 44px
+ * survives that and still clears the 24px WCAG 2.2 target-size minimum, which a
+ * 24px logical control does not — it lands at ~15px and is genuinely hard to tap.
+ */
+const stepper = "grid size-11 shrink-0 place-items-center rounded-md bg-slate-100 hover:bg-slate-200";
+
 /** A working counter demo. Nothing is sent or stored. */
 export function PosScreen() {
   const [cart, setCart] = useState<Record<string, number>>({ "Maize flour 2kg": 2, "Milk 500ml": 3 });
@@ -67,12 +76,12 @@ export function PosScreen() {
             {lines.map((p) => (
               <li key={p.name} className="flex items-center gap-1.5 border-b border-slate-100 py-1.5 text-[11px]">
                 <span className="min-w-0 flex-1 truncate font-semibold text-slate-800">{p.name}</span>
-                <button type="button" onClick={() => change(p.name, -1)} aria-label={`Remove one ${p.name}`} className="grid size-6 place-items-center rounded-md bg-slate-100 hover:bg-slate-200">
-                  <Minus className="size-3" />
+                <button type="button" onClick={() => change(p.name, -1)} aria-label={`Remove one ${p.name}`} className={stepper}>
+                  <Minus className="size-4" />
                 </button>
                 <span className="w-4 text-center font-bold">{cart[p.name]}</span>
-                <button type="button" onClick={() => change(p.name, 1)} aria-label={`Add one ${p.name}`} className="grid size-6 place-items-center rounded-md bg-slate-100 hover:bg-slate-200">
-                  <Plus className="size-3" />
+                <button type="button" onClick={() => change(p.name, 1)} aria-label={`Add one ${p.name}`} className={stepper}>
+                  <Plus className="size-4" />
                 </button>
                 <span className="w-12 text-right font-bold text-slate-900">{p.price * cart[p.name]}</span>
               </li>
@@ -85,7 +94,7 @@ export function PosScreen() {
           <div className="mt-2 flex gap-1.5" role="group" aria-label="Payment method">
             {methods.map((m) => (
               <button key={m} type="button" aria-pressed={m === method} onClick={() => setMethod(m)}
-                className={cn("flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-bold",
+                className={cn("h-11 flex-1 rounded-lg border px-1 text-[10px] font-bold",
                   m === method ? "border-brand-700 bg-brand-50 text-brand-800" : "border-ink/10")}>
                 {m}
               </button>
@@ -93,12 +102,12 @@ export function PosScreen() {
           </div>
           <div className="mt-2 flex gap-1.5">
             <button type="button" disabled={!total} aria-label="Clear sale" onClick={() => { setCart({}); setMessage(""); }}
-              className="grid w-10 place-items-center rounded-lg border border-ink/10 disabled:opacity-40">
-              <Trash2 className="size-3.5" />
+              className="grid size-11 shrink-0 place-items-center rounded-lg border border-ink/10 disabled:opacity-40">
+              <Trash2 className="size-4" />
             </button>
             <button type="button" disabled={!total}
               onClick={() => { setMessage(`Demo sale of KSh ${total.toLocaleString("en-KE")} (${method.toLowerCase()}) completed.`); setCart({}); }}
-              className="flex-1 rounded-lg bg-brand-700 py-2.5 text-xs font-bold text-white hover:bg-brand-800 disabled:opacity-40">
+              className="h-11 flex-1 rounded-lg bg-brand-700 text-xs font-bold text-white hover:bg-brand-800 disabled:opacity-40">
               Complete demo sale
             </button>
           </div>

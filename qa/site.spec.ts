@@ -26,12 +26,17 @@ const INDUSTRY_SLUGS = [
 
 const INFO_SLUGS = ["guides", "partners", "careers", "security", "privacy", "terms", "status"];
 
+const NOT_FOUND_ROUTE = "/this-page-does-not-exist";
+
 const ROUTES = [
   ...STATIC_ROUTES,
   ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
   ...INFO_SLUGS.map((s) => `/info/${s}`),
-  "/this-page-does-not-exist", // 404
+  NOT_FOUND_ROUTE,
 ];
+
+/** Routes whose correct behaviour is an HTTP 404 response. */
+const EXPECT_404_ROUTES = new Set([NOT_FOUND_ROUTE]);
 
 const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
@@ -41,9 +46,20 @@ async function assertNoOverflow(page: Page) {
   expect(overflow, "document.documentElement.scrollWidth exceeds window.innerWidth").toBe(false);
 }
 
-async function assertNoConsoleErrors(page: Page, visit: () => Promise<void>) {
+/**
+ * A route that is *supposed* to 404 makes the browser log "Failed to load
+ * resource: ... 404" for the document itself. That is the 404 page working, not
+ * a defect, so it is ignored — but only that exact message, so a genuinely
+ * missing script/image/font on any route still fails the test.
+ */
+const isExpected404Noise = (route: string, text: string) =>
+  EXPECT_404_ROUTES.has(route) && /Failed to load resource.*404/i.test(text);
+
+async function assertNoConsoleErrors(page: Page, route: string, visit: () => Promise<void>) {
   const errors: string[] = [];
-  page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && !isExpected404Noise(route, msg.text())) errors.push(msg.text());
+  });
   page.on("pageerror", (err) => errors.push(err.message));
   await visit();
   expect(errors, `console errors: ${errors.join("; ")}`).toEqual([]);
@@ -54,7 +70,7 @@ for (const route of ROUTES) {
   for (const width of WIDTHS) {
     test(`${route} @ ${width}px: no overflow, clean console`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await assertNoConsoleErrors(page, async () => {
+      await assertNoConsoleErrors(page, route, async () => {
         await page.goto(BASE + route);
       });
       await assertNoOverflow(page);
@@ -76,13 +92,19 @@ for (const route of ROUTES) {
 }
 
 // --- Header: mega menus, mobile sheet, search ---
+// Menu labels like "Industries" also appear as FAQ questions and FAQ topic
+// shortcuts on the same page, so every menu-button lookup is scoped to the
+// header's own Main nav rather than matched page-wide.
+const megaMenuButton = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Main" }).getByRole("button", { name });
+
 test.describe("Header", () => {
   test("mega menu opens on click, closes on Escape, focus returns to opener", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(BASE + "/");
-    const opener = page.getByRole("button", { name: "Platform" });
+    const opener = megaMenuButton(page, "Platform");
     await opener.click();
-    await expect(page.getByRole("button", { name: "Platform" })).toHaveAttribute("aria-expanded", "true");
+    await expect(opener).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(opener).toHaveAttribute("aria-expanded", "false");
     await expect(opener).toBeFocused();
@@ -91,9 +113,11 @@ test.describe("Header", () => {
   test("mega menu closes on outside click", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(BASE + "/");
-    await page.getByRole("button", { name: "Industries" }).click();
+    const opener = megaMenuButton(page, "Industries");
+    await opener.click();
+    await expect(opener).toHaveAttribute("aria-expanded", "true");
     await page.mouse.click(10, 500);
-    await expect(page.getByRole("button", { name: "Industries" })).toHaveAttribute("aria-expanded", "false");
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
   });
 
   test("mobile sheet opens full-screen, page behind it is inert, Escape closes it", async ({ page }) => {
@@ -163,8 +187,12 @@ test("connected-system module highlights on hover and focus", async ({ page }) =
 // --- Integrations filter ---
 test("integrations filter changes the visible count and announces it", async ({ page }) => {
   await page.goto(BASE + "/#integrations");
-  const status = page.locator('[role="status"]');
-  await page.getByRole("button", { name: "Tax" }).click();
+  // "Tax" is also an FAQ question on this page, and the POS demo renders its own
+  // role="status"; both lookups are scoped to the integrations section.
+  const section = page.locator("#integrations");
+  const status = section.locator('[role="status"]');
+  await section.getByRole("group", { name: "Filter integrations" })
+    .getByRole("button", { name: "Tax", exact: true }).click();
   await expect(status).toHaveText(/\d+ integrations shown/);
 });
 
@@ -195,8 +223,13 @@ test("contact form validates, reads topic from the query string, and composes a 
 test("chat widget opens with WhatsApp, call and email options", async ({ page }) => {
   await page.goto(BASE + "/");
   await page.getByRole("button", { name: "Talk to us" }).click();
-  await expect(page.getByRole("dialog", { name: "Talk to us" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /WhatsApp/i })).toBeVisible();
+  // The contact section and the footer share row both link to WhatsApp too, so
+  // these lookups are scoped to the widget's own dialog.
+  const dialog = page.getByRole("dialog", { name: "Talk to us" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /WhatsApp/i })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Email/i })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /call/i })).toBeVisible();
 });
 
 // --- Progress rail (desktop only) ---
@@ -212,10 +245,15 @@ test("side progress rail is visible on desktop and hidden on mobile", async ({ p
 test("ribbon draw-in and scroll-story respect prefers-reduced-motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(BASE + "/");
-  const duration = await page.locator(".animate-ribbon-draw").first().evaluate(
-    (el) => getComputedStyle(el).animationDuration,
-  );
-  expect(duration === "0.01ms" || duration === "0s").toBe(true);
+  const ribbon = page.locator(".animate-ribbon-draw").first();
+  await expect(ribbon).toBeAttached();
+  // Compared as a number of seconds, not against a literal string: the rule sets
+  // 0.01ms, which getComputedStyle normalises to "0.00001s".
+  const seconds = await ribbon.evaluate((el) => {
+    const raw = getComputedStyle(el).animationDuration.split(",")[0].trim();
+    return raw.endsWith("ms") ? parseFloat(raw) / 1000 : parseFloat(raw);
+  });
+  expect(seconds, `animation-duration was ${seconds}s under prefers-reduced-motion`).toBeLessThan(0.05);
 });
 
 // --- Skip link ---

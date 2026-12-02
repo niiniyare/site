@@ -24,7 +24,7 @@ export default function IndustriesPage() {
           </p>
         </div>
         <div className="mt-14">
-          <IndustryGrid withDepthPreview />
+          <IndustryGrid withDepthPreview headingLevel={2} />
         </div>
       </div>
     </div>

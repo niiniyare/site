@@ -27,7 +27,7 @@ export function Sidebar({ active, className }: { active: string; className?: str
         </div>
       ))}
       <p className="mt-auto flex items-center gap-2 rounded-lg border border-ink/10 p-1.5 text-[10px] font-semibold text-ink">
-        <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-[9px] text-royal">MG</span>Demo owner
+        <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-[9px] text-brand-800">MG</span>Demo owner
       </p>
     </div>
   );

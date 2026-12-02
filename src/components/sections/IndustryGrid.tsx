@@ -21,8 +21,18 @@ const icons: Record<string, LucideIcon> = {
 
 const large = new Set(["retail-wholesale", "petroleum-energy", "restaurants-food-service"]);
 
-/** The bento grid of all ten industries, shared by the home page section and the /industries index. */
-export function IndustryGrid({ withDepthPreview = false }: { withDepthPreview?: boolean }) {
+/**
+ * The bento grid of all ten industries, shared by the home page section and the
+ * /industries index. The card heading level differs between the two: on the home
+ * page the cards sit under the section's own <h2>, so they are <h3>; on the
+ * index page they sit directly under the page <h1>, so they must be <h2> or the
+ * heading order skips a level.
+ */
+export function IndustryGrid({ withDepthPreview = false, headingLevel = 3 }: {
+  withDepthPreview?: boolean;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = `h${headingLevel}` as const;
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {industries.map((industry) => {
@@ -33,7 +43,7 @@ export function IndustryGrid({ withDepthPreview = false }: { withDepthPreview?: 
             <Link href={`/industries/${industry.slug}`}
               className="group flex h-full flex-col rounded-card border border-ink/10 bg-white p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-royal/30 hover:shadow-lift">
               <span className="grid size-11 place-items-center rounded-full border border-brand-100 bg-brand-50 text-royal"><Icon className="size-5" aria-hidden /></span>
-              <h3 className="mt-5 text-[1.0625rem] leading-snug font-semibold text-ink">{industry.title}</h3>
+              <Heading className="mt-5 text-[1.0625rem] leading-snug font-semibold text-ink">{industry.title}</Heading>
               <p className="mt-2.5 text-sm leading-6 text-slate-600">{industry.capability}</p>
               {big && (
                 <ul className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
