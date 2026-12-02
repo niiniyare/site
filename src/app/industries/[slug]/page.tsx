@@ -6,7 +6,7 @@ import { ProductScreen } from "@/components/screens/ProductScreen";
 import { IndustryFaq } from "@/components/sections/IndustryFaq";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { ContactLink, TrialLink } from "@/components/ui/ActionLinks";
+import { ContactLink, DemoLink } from "@/components/ui/ActionLinks";
 import { Eyebrow, container, headingClass, sectionSpacing } from "@/components/ui/SectionHeading";
 import { industries } from "@/content/industries";
 import { site } from "@/config/site";
@@ -36,7 +36,11 @@ export default async function IndustryPage({ params }: Props) {
   const industry = find(slug);
   if (!industry) notFound();
 
-  const related = industry.related.map((s) => find(s)).filter((i): i is NonNullable<typeof i> => Boolean(i));
+  const related = industry.related.map((s) => {
+    const r = find(s);
+    if (!r) throw new Error(`${industry.slug}: unknown related industry slug "${s}"`);
+    return r;
+  });
   const faqItems = industry.faq.map((f, i) => ({ id: `${industry.slug}-${i}`, topic: industry.title, q: f.q, a: f.a }));
 
   return (
@@ -47,7 +51,7 @@ export default async function IndustryPage({ params }: Props) {
           <Eyebrow>{industry.title}</Eyebrow>
           <h1 className={cn(headingClass, "mt-3")}>{industry.heroLead}</h1>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <TrialLink className={buttonClass("brand")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
             <ContactLink topic="sales" className={buttonClass("outline")}>Talk to us <ArrowRight className="size-4" aria-hidden /></ContactLink>
           </div>
         </div>
@@ -121,7 +125,7 @@ export default async function IndustryPage({ params }: Props) {
         <div className="mt-10 rounded-card border border-royal/20 bg-brand-50/50 p-7 text-center sm:p-10">
           <h2 className="text-xl font-semibold text-ink">Ready to see it with your own structure?</h2>
           <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-            <TrialLink className={buttonClass("brand")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
             <ContactLink topic="sales" className={buttonClass("outline")}>Contact sales</ContactLink>
           </div>
         </div>

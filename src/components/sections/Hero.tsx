@@ -7,7 +7,7 @@ import { ProductScreen } from "@/components/screens/ProductScreen";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
 import { Ribbon } from "@/components/ui/Ribbon";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { container } from "@/components/ui/SectionHeading";
 import { heroIndustries } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -43,7 +43,7 @@ export function Hero() {
             tools with one systematic way of running the business.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <TrialLink className={buttonClass("brand", "lg")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("brand", "lg")}>Book a demo</DemoLink>
             <Link href="/industries" className={buttonClass("outline", "lg")}>Explore industries <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
 

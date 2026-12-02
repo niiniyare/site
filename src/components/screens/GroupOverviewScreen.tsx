@@ -1,14 +1,14 @@
 import { Panel, Shell } from "./primitives";
 
 const subsidiaries = [
-  { name: "Sample Retail Co.", sales: "KSh 1.84M", branches: [["Central", "KSh 740k"], ["Market", "KSh 610k"], ["Riverside", "KSh 490k"]] },
-  { name: "Sample Distribution Ltd.", sales: "KSh 920k", branches: [["Depot A", "KSh 560k"], ["Depot B", "KSh 360k"]] },
-  { name: "Sample Services Ltd.", sales: "KSh 310k", branches: [["Head office", "KSh 310k"]] },
+  { name: "Sample Retail Co.", salesM: 1.84, branches: [["Central", "KSh 740k"], ["Market", "KSh 610k"], ["Riverside", "KSh 490k"]] },
+  { name: "Sample Distribution Ltd.", salesM: 0.92, branches: [["Depot A", "KSh 560k"], ["Depot B", "KSh 360k"]] },
+  { name: "Sample Services Ltd.", salesM: 0.31, branches: [["Head office", "KSh 310k"]] },
 ];
 
 /** Consolidated view across subsidiaries and branches. All figures are invented sample data. */
 export function GroupOverviewScreen() {
-  const total = subsidiaries.reduce((sum, s) => sum + parseFloat(s.sales.replace(/[^\d.]/g, "")), 0);
+  const total = subsidiaries.reduce((sum, s) => sum + s.salesM, 0);
   return (
     <Shell active="Group" title="Group overview" subtitle="Sample Group Holdings · today">
       <div className="grid grid-cols-3 gap-3">
@@ -33,7 +33,7 @@ export function GroupOverviewScreen() {
         {subsidiaries.map((sub) => (
           <Panel key={sub.name} title={sub.name} className="flex-1">
             <p className="text-xs text-slate-500">Sales today</p>
-            <p className="text-sm font-bold text-slate-900">{sub.sales}</p>
+            <p className="text-sm font-bold text-slate-900">KSh {sub.salesM.toFixed(2)}M</p>
             <div className="mt-2.5 space-y-1.5 border-t border-ink/10 pt-2.5">
               {sub.branches.map(([name, sales]) => (
                 <div key={name} className="flex items-center justify-between text-[11px]">

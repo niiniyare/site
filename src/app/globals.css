@@ -132,25 +132,6 @@
   .screen.compact { --sw: 440; --sh: 500; }
 }
 
-/* Two testimonial rows that travel in opposite directions */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee var(--duration) linear infinite;
-}
-.marquee-track[data-reverse="true"] { animation-direction: reverse; }
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-.marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
-@keyframes marquee {
-  to { translate: -50% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee { overflow-x: auto; }
-  .marquee-track { animation: none !important; }
-  .marquee-copy { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

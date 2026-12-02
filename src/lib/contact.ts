@@ -1,6 +1,6 @@
 export const topics = [
   { value: "sales", label: "Talk to sales" },
-  { value: "trial", label: "Start a free trial" },
+  { value: "demo", label: "Book a demo" },
   { value: "setup", label: "Book a setup call" },
   { value: "callback", label: "Request a call back" },
   { value: "connections", label: "Ask about connections" },

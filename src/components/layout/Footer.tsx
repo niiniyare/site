@@ -1,5 +1,5 @@
 import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { ContactLink, SignInLink, TrialLink } from "@/components/ui/ActionLinks";
+import { ContactLink, SignInLink, DemoLink } from "@/components/ui/ActionLinks";
 import { buttonClass } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { NavAnchor } from "@/components/ui/NavAnchor";
@@ -31,7 +31,7 @@ export function Footer() {
             </h2>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-            <TrialLink className={buttonClass("white")}>Book a demo <ArrowRight className="size-4" aria-hidden /></TrialLink>
+            <DemoLink className={buttonClass("white")}>Book a demo <ArrowRight className="size-4" aria-hidden /></DemoLink>
             <ContactLink topic="sales" className={buttonClass("ghostLight")}>Contact sales</ContactLink>
             <SignInLink className="inline-flex h-11 items-center justify-center px-3 font-semibold text-white hover:text-cyan">Sign in</SignInLink>
           </div>

@@ -16,12 +16,6 @@ const surface = {
 export function Backdrop({ tone }: { tone: keyof typeof surface }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", surface[tone])}>
-      {tone === "hero" && (
-        <>
-          <div className="absolute top-[-10%] right-[-8%] hidden size-[560px] rounded-full bg-[radial-gradient(circle,rgb(10_92_255/0.10),transparent_70%)] lg:block" />
-          <div className="absolute bottom-[-20%] left-[-6%] hidden size-[460px] rounded-full bg-[radial-gradient(circle,rgb(0_194_255/0.08),transparent_70%)] lg:block" />
-        </>
-      )}
       {tone === "tint" && (
         <div className="absolute top-[-15%] right-[-10%] size-[440px] rounded-full bg-[radial-gradient(circle,rgb(10_92_255/0.07),transparent_70%)]" />
       )}

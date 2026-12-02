@@ -1,5 +1,5 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { NavAnchor } from "@/components/ui/NavAnchor";
 import { container } from "@/components/ui/SectionHeading";
 import { site } from "@/config/site";
@@ -50,9 +50,9 @@ function PlatformPanel() {
           <NavAnchor href="/platform" className="inline-flex items-center gap-1 py-1 text-royal hover:underline">
             Explore the platform <ArrowRight className="size-3.5" aria-hidden />
           </NavAnchor>
-          <TrialLink className="inline-flex items-center gap-1 py-1 text-ink hover:underline">
+          <DemoLink className="inline-flex items-center gap-1 py-1 text-ink hover:underline">
             Book a demo
-          </TrialLink>
+          </DemoLink>
         </p>
       </div>
     </div>

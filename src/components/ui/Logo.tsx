@@ -11,10 +11,12 @@ const variants = {
   dark: { src: "/brand/logo-dark.png", width: 480, height: 174 },
 } as const;
 
-export function Logo({ variant = "header", className, height = 28 }: {
+export function Logo({ variant = "header", className, height = 28, priority = false }: {
   variant?: keyof typeof variants;
   className?: string;
   height?: number;
+  /** Pass true only for the above-the-fold header logo, so other placements don't preload it. */
+  priority?: boolean;
 }) {
   const { src, width, height: naturalHeight } = variants[variant];
   return (
@@ -24,7 +26,7 @@ export function Logo({ variant = "header", className, height = 28 }: {
         width={width}
         height={naturalHeight}
         alt="Awo Systems"
-        priority
+        priority={priority}
         style={{ height, width: "auto" }}
       />
     </Link>

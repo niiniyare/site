@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { Eyebrow, container, headingClass, sectionSpacing } from "@/components/ui/SectionHeading";
 import { platformLinks } from "@/content/navigation";
 import { site } from "@/config/site";
@@ -26,7 +26,7 @@ export default function PlatformPage() {
             in one place is already reflected everywhere else.
           </p>
           <div className="mt-7 flex justify-center">
-            <TrialLink className={buttonClass("brand")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 import { ArrowRight, Check, MessageSquareDashed, X } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { SectionHeading, container, headingClass, sectionSpacing } from "@/components/ui/SectionHeading";
 import { outcomes } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -36,7 +36,7 @@ export function Outcomes() {
           <h3 className={cn(headingClass, "mt-3 text-xl")}>Customer stories coming soon.</h3>
           <p className="mt-2 text-sm text-slate-600">This slot is reserved for real, consented customer stories once they exist.</p>
           <div className="mt-5">
-            <TrialLink className={buttonClass("brand")}>Book a demo <ArrowRight className="size-4" aria-hidden /></TrialLink>
+            <DemoLink className={buttonClass("brand")}>Book a demo <ArrowRight className="size-4" aria-hidden /></DemoLink>
           </div>
         </div>
       </div>

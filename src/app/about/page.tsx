@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { Eyebrow, container, headingClass, sectionSpacing } from "@/components/ui/SectionHeading";
 import { philosophyPromises, principles } from "@/content/home";
 import { site } from "@/config/site";
@@ -74,7 +74,7 @@ export default function AboutPage() {
         <div className="mx-auto mt-16 max-w-3xl rounded-card border border-royal/20 bg-brand-50/50 p-7 text-center sm:p-10">
           <p className="text-xl leading-8 font-semibold text-ink sm:text-2xl">One connected system. Less effort. Greater clarity.</p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <TrialLink className={buttonClass("brand")}>Book a demo <ArrowRight className="size-4" aria-hidden /></TrialLink>
+            <DemoLink className={buttonClass("brand")}>Book a demo <ArrowRight className="size-4" aria-hidden /></DemoLink>
             <Link href="/industries" className={buttonClass("outline")}>Explore industries</Link>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, User, X } from "lucide-react";
-import { ContactLink, SignInLink, TrialLink } from "@/components/ui/ActionLinks";
+import { ContactLink, SignInLink, DemoLink } from "@/components/ui/ActionLinks";
 import { buttonClass } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { NavAnchor } from "@/components/ui/NavAnchor";
@@ -89,7 +89,7 @@ export function Header() {
       {/* Desktop: one row, logo left, menu centre, actions right */}
       <div className="hidden border-b border-ink/10 xl:block">
         <div className={cn(container, "grid h-16 grid-cols-[1fr_auto_1fr] items-center")}>
-          <Logo />
+          <Logo priority />
           <nav aria-label="Main" className="h-full justify-self-center">
             <ul className="flex h-full">
               {mainNav.map((entry) => (
@@ -113,7 +113,7 @@ export function Header() {
             {searchButton}
             <ContactLink topic="sales" className="px-3 py-2 text-[0.8125rem] font-medium text-ink hover:text-royal">Contact</ContactLink>
             <SignInLink className={buttonClass("outline", "sm")}>Sign in</SignInLink>
-            <TrialLink className={buttonClass("brand", "sm")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("brand", "sm")}>Book a demo</DemoLink>
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@ export function Header() {
             </button>
             {searchButton}
           </div>
-          <Logo />
+          <Logo priority />
           <SignInLink className="flex min-h-10 items-center gap-1.5 justify-self-end px-2 text-[0.8125rem] font-medium text-ink hover:text-royal">
             <User className="size-4" aria-hidden />Sign in
           </SignInLink>

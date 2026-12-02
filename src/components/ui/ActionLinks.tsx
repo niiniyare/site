@@ -17,16 +17,10 @@ export function ContactLink({ topic, children, className }: Props & { topic: Top
   );
 }
 
-/** Goes to the app's sign-up when configured, otherwise to a trial request. */
-export function TrialLink({ children, className }: Props) {
-  if (site.appUrl)
-    return (
-      <a href={`${site.appUrl}/signup`} className={className}>
-        {children}
-      </a>
-    );
+/** Books a demo via the contact form. There is no self-serve trial or signup to link to instead. */
+export function DemoLink({ children, className }: Props) {
   return (
-    <ContactLink topic="trial" className={className}>
+    <ContactLink topic="demo" className={className}>
       {children}
     </ContactLink>
   );

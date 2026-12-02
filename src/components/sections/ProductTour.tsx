@@ -6,7 +6,7 @@ import { CircleCheck } from "lucide-react";
 import { ProductScreen } from "@/components/screens/ProductScreen";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { TrialLink } from "@/components/ui/ActionLinks";
+import { DemoLink } from "@/components/ui/ActionLinks";
 import { SectionHeading, container, sectionSpacing } from "@/components/ui/SectionHeading";
 import { tourSteps } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -53,6 +53,7 @@ export function ProductTour() {
               const on = step.id === active;
               return (
                 <li key={step.id} data-step={step.id} ref={(el) => { refs.current[step.id] = el; }}
+                  tabIndex={0} onFocus={() => setActive(step.id)}
                   className={cn("rounded-card border p-6 transition sm:p-7 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none",
                     on ? "border-royal/30 bg-white shadow-card lg:opacity-100" : "border-ink/10 bg-white lg:opacity-60")}>
                   <p className="flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.14em] text-royal uppercase">
@@ -78,7 +79,7 @@ export function ProductTour() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <TrialLink className={buttonClass("brand")}>Book a demo</TrialLink>
+          <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
           <Link href="/#integrations" className="inline-flex items-center gap-2 py-1 text-[0.8125rem] font-semibold text-ink hover:text-royal">
             See planned integrations
           </Link>

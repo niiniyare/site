@@ -5,9 +5,9 @@ import {
 } from "lucide-react";
 import type { ScreenId } from "@/components/screens/ProductScreen";
 
-/** Hero segmented control. "fuel" uses an interim screen until Task 31 adds a forecourt screen. */
+/** Hero segmented control. */
 export const heroIndustries: { id: string; label: string; screen: ScreenId; value: string }[] = [
-  { id: "fuel", label: "Fuel station", screen: "dashboard", value: "Pump sales, wetstock and station accounts in one record." },
+  { id: "fuel", label: "Fuel station", screen: "forecourt", value: "Pump sales, wetstock and station accounts in one record." },
   { id: "retail", label: "Retail & wholesale", screen: "pos", value: "Counter, bulk pricing and branch stock, kept in agreement." },
   { id: "restaurant", label: "Restaurant", screen: "pos", value: "Orders, kitchen tickets and recipe costing on one system." },
   { id: "distribution", label: "Distribution", screen: "delivery", value: "Warehouse stock followed through to the customer's door." },

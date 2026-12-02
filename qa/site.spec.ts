@@ -132,13 +132,24 @@ test("hero industry switcher updates the value line and screen via ARIA tabs", a
 });
 
 // --- Product tour scroll-story ---
-test("product tour steps are keyboard-reachable and update the active screen", async ({ page }) => {
+test("product tour: scrolling a step into view updates the sticky screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE + "/#tour");
   const steps = page.locator("[data-step]");
-  await expect(steps.first()).toBeVisible();
+  const sticky = page.locator(".sticky [role='img'], .sticky [role='group']").first();
+  const before = await sticky.getAttribute("aria-label");
   await steps.nth(2).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300); // IntersectionObserver callback
+  await expect.poll(() => sticky.getAttribute("aria-label")).not.toBe(before);
+});
+
+test("product tour: focusing a step without scrolling also updates the active screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(BASE + "/#tour");
+  const steps = page.locator("[data-step]");
+  const sticky = page.locator(".sticky [role='img'], .sticky [role='group']").first();
+  const before = await sticky.getAttribute("aria-label");
+  await steps.nth(3).focus();
+  await expect(sticky).not.toHaveAttribute("aria-label", before ?? "");
 });
 
 // --- Connected-system diagram ---

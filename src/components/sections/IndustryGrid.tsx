@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
-  Boxes, Briefcase, Building2, ChevronRight, Fuel, HeartPulse, Leaf,
-  Sprout, Store, UtensilsCrossed, type LucideIcon,
+  Boxes, Briefcase, Building2, ChevronRight, Fuel, HardHat, HeartPulse,
+  Hotel, Sprout, Store, Truck, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 import { industries } from "@/content/industries";
 import { cn } from "@/lib/cn";
@@ -11,11 +11,11 @@ const icons: Record<string, LucideIcon> = {
   "petroleum-energy": Fuel,
   "restaurants-food-service": UtensilsCrossed,
   "manufacturing-production": Boxes,
-  "distribution-supply-chain": Building2,
-  "hospitality-accommodation": Building2,
+  "distribution-supply-chain": Truck,
+  "hospitality-accommodation": Hotel,
   "agriculture-agribusiness": Sprout,
   "professional-business-services": Briefcase,
-  "construction-property": Leaf,
+  "construction-property": HardHat,
   "healthcare-medical-services": HeartPulse,
 };
 
@@ -26,10 +26,10 @@ export function IndustryGrid({ withDepthPreview = false }: { withDepthPreview?: 
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {industries.map((industry) => {
-        const Icon = icons[industry.slug];
+        const Icon = icons[industry.slug] ?? Building2;
         const big = withDepthPreview && large.has(industry.slug);
         return (
-          <li key={industry.slug} className={cn(big && "lg:col-span-1 lg:row-span-2")}>
+          <li key={industry.slug} className={cn(big && "lg:row-span-2")}>
             <Link href={`/industries/${industry.slug}`}
               className="group flex h-full flex-col rounded-card border border-ink/10 bg-white p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-royal/30 hover:shadow-lift">
               <span className="grid size-11 place-items-center rounded-full border border-brand-100 bg-brand-50 text-royal"><Icon className="size-5" aria-hidden /></span>

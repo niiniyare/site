@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
-import { ContactLink, TrialLink } from "@/components/ui/ActionLinks";
+import { ContactLink, DemoLink } from "@/components/ui/ActionLinks";
 import { NavAnchor } from "@/components/ui/NavAnchor";
 import { mainNav, menuGroups } from "@/content/navigation";
 
@@ -45,7 +45,7 @@ export function MobileMenu() {
       </div>
       <div className="sticky bottom-0 mt-6 flex gap-2.5 bg-white pt-3 pb-2">
         <ContactLink topic="sales" className={buttonClass("outline", "md", "flex-1")}>Contact</ContactLink>
-        <TrialLink className={buttonClass("brand", "md", "flex-1")}>Book a demo</TrialLink>
+        <DemoLink className={buttonClass("brand", "md", "flex-1")}>Book a demo</DemoLink>
       </div>
     </nav>
   );

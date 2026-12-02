@@ -27,7 +27,7 @@ export function Pricing() {
                 {plan.featured && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-royal" />}
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
-                  {plan.featured && <p className="rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-semibold tracking-[0.1em] text-royal uppercase">Most common</p>}
+                  {plan.featured && <p className="rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-semibold tracking-[0.1em] text-royal uppercase">Built for growth</p>}
                 </div>
                 <p className="mt-1.5 text-sm text-slate-600">{plan.text}</p>
                 <ul className="mt-6 mb-8 space-y-3 border-t border-ink/10 pt-6">

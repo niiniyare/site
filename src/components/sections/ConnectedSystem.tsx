@@ -14,7 +14,7 @@ const positions = [
 ];
 
 export function ConnectedSystem() {
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string>(systemModules[0].id);
 
   return (
     <section id="system" data-anchor aria-labelledby="system-title" className="relative isolate">
@@ -24,7 +24,9 @@ export function ConnectedSystem() {
           lead="Operations, finance, inventory and business intelligence sit on one record, so a change in one shows up everywhere else immediately." />
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center">
-          <div className="relative mx-auto aspect-square w-full max-w-md">
+          {/* Below lg, the fixed-size nodes would overflow a narrow viewport; the always-visible
+              list to the right already carries the same content, so the diagram is desktop-only. */}
+          <div className="relative mx-auto hidden aspect-square w-full max-w-md lg:block">
             <svg viewBox="0 0 400 400" className="absolute inset-0 size-full" aria-hidden>
               {positions.map((p, i) => {
                 const [cx, cy] = [parseFloat(p.left) * 4, parseFloat(p.top) * 4];
@@ -43,9 +45,9 @@ export function ConnectedSystem() {
               const pos = positions[i];
               const on = active === module.id;
               return (
-                <button key={module.id} type="button"
-                  onMouseEnter={() => setActive(module.id)} onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(module.id)} onBlur={() => setActive(null)}
+                <button key={module.id} type="button" aria-pressed={on}
+                  onMouseEnter={() => setActive(module.id)} onFocus={() => setActive(module.id)}
+                  onClick={() => setActive(module.id)}
                   style={{ top: pos.top, left: pos.left }}
                   className={cn("absolute grid size-24 -translate-1/2 place-items-center rounded-full border p-2 text-center text-xs font-semibold transition",
                     on ? "border-royal bg-white text-royal shadow-lift" : "border-ink/15 bg-white text-ink")}>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
-import { ContactLink, TrialLink } from "@/components/ui/ActionLinks";
+import { ContactLink, DemoLink } from "@/components/ui/ActionLinks";
 import { SectionHeading, container, sectionSpacing } from "@/components/ui/SectionHeading";
 import { toolFilters, tools, type ToolStatus } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -64,7 +64,7 @@ export function Integrations() {
           </div>
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <ContactLink topic="connections" className={buttonClass("sky")}>Ask about connections <ArrowRight className="size-4" aria-hidden /></ContactLink>
-            <TrialLink className={buttonClass("ghostLight")}>Book a demo</TrialLink>
+            <DemoLink className={buttonClass("ghostLight")}>Book a demo</DemoLink>
           </div>
         </div>
       </div>
