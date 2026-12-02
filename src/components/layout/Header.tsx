@@ -140,7 +140,10 @@ export function Header() {
           <div className="hidden animate-drop xl:block">
             <div aria-hidden className="h-px bg-ink/10" />
             <div className="relative z-10 max-h-[calc(100dvh-4.1rem)] overflow-y-auto bg-white shadow-lift"><MegaMenu menu={mega} /></div>
-            <div aria-hidden className="absolute inset-x-0 top-full h-dvh bg-ink/30" onClick={() => close()} />
+            {/* Dim area below an open mega menu; clicking it dismisses. Both this
+                and the panel are inside <header>, so the outside-pointerdown
+                handler deliberately ignores them and this onClick does the work. */}
+            <div aria-hidden data-mega-backdrop className="absolute inset-x-0 top-full h-dvh bg-ink/30" onClick={() => close()} />
           </div>
         )}
         {panel === "search" && (

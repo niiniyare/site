@@ -110,13 +110,16 @@ test.describe("Header", () => {
     await expect(opener).toBeFocused();
   });
 
-  test("mega menu closes on outside click", async ({ page }) => {
+  test("mega menu closes on clicking the dim area outside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(BASE + "/");
     const opener = megaMenuButton(page, "Industries");
     await opener.click();
     await expect(opener).toHaveAttribute("aria-expanded", "true");
-    await page.mouse.click(10, 500);
+    // Targets the dim backdrop itself rather than a hardcoded coordinate: the
+    // panel's height varies per menu, and a fixed point lands *on* the panel
+    // (where staying open is correct) as soon as the content grows.
+    await page.locator("[data-mega-backdrop]").click({ position: { x: 5, y: 5 } });
     await expect(opener).toHaveAttribute("aria-expanded", "false");
   });
 
