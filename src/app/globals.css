@@ -71,7 +71,11 @@
 }
 
 :root {
-  --subnav-h: 3.5rem;
+  /* Matches the sticky header's height, so #hash targets stop clear of it. */
+  --header-h: 3.5rem;
+}
+@media (min-width: 80rem) {
+  :root { --header-h: 4rem; }
 }
 
 @layer base {
@@ -93,8 +97,8 @@
   button:disabled { cursor: default; }
   /* Lock page scroll while a dialog is open */
   html:has(dialog[open]) { overflow: hidden; }
-  /* Anchor targets stop below the sticky section menu */
-  [data-anchor] { scroll-margin-top: calc(var(--subnav-h) - 1px); }
+  /* Anchor targets stop below the sticky header */
+  [data-anchor] { scroll-margin-top: calc(var(--header-h) - 1px); }
 }
 
 @utility scrollbar-none {

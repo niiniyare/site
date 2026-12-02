@@ -78,7 +78,7 @@ export function Header() {
   );
 
   return (
-    <header ref={header} className="relative z-40 bg-white"
+    <header ref={header} className="sticky top-0 z-40 bg-white"
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
       }}
