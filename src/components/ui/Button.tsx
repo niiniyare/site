@@ -14,7 +14,6 @@ const variants = {
   navy: "bg-brand-950 text-white shadow-[0_10px_22px_-12px_rgb(10_35_71/0.8)] hover:bg-ink/90",
   sky: "bg-royal-pressed text-white hover:bg-brand-950",
   outline: "border border-ink/25 bg-white text-ink hover:border-royal hover:text-royal",
-  glass: "border border-ink/15 bg-white/70 text-ink hover:bg-white",
   white: "bg-white text-ink hover:bg-white/90",
   ghostLight: "border border-white/35 bg-white/8 text-white hover:bg-white/15",
 } as const;

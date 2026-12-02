@@ -177,5 +177,3 @@ export const industries: Industry[] = [
     ],
   },
 ];
-
-export const depthIndustrySlugs = industries.filter((i) => i.depth).map((i) => i.slug);

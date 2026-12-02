@@ -16,20 +16,21 @@ export function Eyebrow({ children, light, className }: { children: ReactNode; l
 export const headingClass =
   "text-[2rem] leading-[1.08] font-bold tracking-[-0.03em] sm:text-[2.5rem] sm:leading-[1.06] lg:text-[3rem] lg:leading-[1.02]";
 
-/** Heading on the left and the lead on the right from desktop width; stacked below it. */
+/**
+ * A single stacked block — eyebrow, large heading, then a narrower lead
+ * paragraph directly beneath it — read top to bottom at every width. Not the
+ * previous heading-left/lead-right split that ran identically on every
+ * section regardless of content.
+ */
 export function SectionHeading({ eyebrow, title, lead, id, children }: {
   eyebrow: string; title: string; lead: string; id: string; children?: ReactNode;
 }) {
   return (
-    <div className="grid items-end gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
-      <div>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 id={id} className={cn(headingClass, "mt-3")}>{title}</h2>
-      </div>
-      <div className="lg:pl-4">
-        <p className="text-base leading-[1.7] text-slate-700 sm:text-[1.0625rem]">{lead}</p>
-        {children}
-      </div>
+    <div className="max-w-2xl">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 id={id} className={cn(headingClass, "mt-3")}>{title}</h2>
+      <p className="mt-5 max-w-xl text-base leading-[1.7] text-slate-700 sm:text-[1.0625rem]">{lead}</p>
+      {children}
     </div>
   );
 }
