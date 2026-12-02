@@ -11,15 +11,23 @@ specific to Awo.
 Requires Node 20.9 or newer.
 
 ```bash
-npm install
-npm run dev                      # http://localhost:3000
-npm run build && npm start       # production
-npm run typecheck
+make install   # or: npm install
+make dev       # or: npm run dev        — http://localhost:3000
+make build     # or: npm run build
+make start     # or: npm start          — serves the build from `make build`
+make typecheck # or: npm run typecheck
+make help      # list every target
 ```
 
-> Running in a sandboxed shell where Node packages' `#!/usr/bin/env node` shebangs don't resolve
-> (some containerized/Android environments): run `termux-fix-shebang node_modules/.bin/*` first, or
-> invoke scripts via `node node_modules/.bin/<tool>` directly.
+`npm run dev`/`build`/`start`/`typecheck` and the equivalent `make` targets both resolve to the
+same platform-aware scripts in `scripts/`: on Termux/Android they pass `--webpack` to `next dev`/
+`next build` (the default bundler needs a native binary that some Termux installs don't have;
+`next start` never accepts `--webpack`, so it's never added there), and on a normal computer no
+flag is added, leaving Next's own default bundler in charge. `make` targets and the `postinstall`
+hook also run `scripts/fix-shebangs.mjs`, which auto-corrects a real Termux bug: a `#!/usr/bin/env
+node` shebang fails outright on Termux installs that don't symlink `/usr/bin/env` to the standard
+path, breaking `node_modules/.bin/*` and even the global `npm`/`npx` launchers themselves. The fix
+is idempotent and a no-op everywhere else, so it's safe to leave wired into every target.
 
 ## Settings
 
@@ -48,6 +56,10 @@ src/app/globals.css       colour, radius, shadow and motion tokens (the @theme b
 src/assets/fonts/         Manrope font file for the social share image (see LICENSE there)
 public/brand/             processed logo/icon exports used by the Logo component and metadata
 design/source/            the owner's original logo files, untouched
+scripts/                  platform detection, the Termux auto-fix, and the dev/build/start/typecheck runner
+qa/                       the link crawler and the full Playwright/axe suite (see "Quality checks" below)
+Makefile                  `make help` for every target
+.github/workflows/ci.yml  CI: typecheck, build, audit, link crawl, Playwright + axe
 ```
 
 ### Editing the logo or palette
@@ -95,6 +107,24 @@ protection and a reviewed privacy policy.
       `NEXT_PUBLIC_*` env vars (phone, WhatsApp, sales email).
 - [ ] Write the placeholder pages in `src/content/info.ts`, including privacy and terms.
 - [ ] Test in Safari, Firefox and on real phones.
+
+## Quality checks
+
+```bash
+make audit        # or: npm audit --omit=dev
+make qa-links      # a real, dependency-free crawl of every internal link against a running server
+make qa-browser     # the full Playwright/axe suite — needs a real browser host (see below)
+make qa            # both of the above
+```
+
+`qa-links` only needs built-in `fetch`, so it runs anywhere, including this project's own
+Termux/Android dev sandbox — confirmed: 33 internal paths, zero broken links. `qa-browser` installs
+Chromium and runs `qa/site.spec.ts` (every route at 320–1920px: no overflow, no console errors, axe
+`wcag2a`/`wcag2aa`/`wcag21aa`/`wcag22aa`/`best-practice`, and the full interactive-feature
+checklist). It cannot run inside Termux/Android — confirmed directly: Playwright itself refuses
+with `Unsupported platform: android`, not just a missing-Chromium guess — but it runs in
+`.github/workflows/ci.yml` on every push and pull request against `main`, where a normal Linux
+runner provides the browser this sandbox can't.
 
 ## Known behaviour
 

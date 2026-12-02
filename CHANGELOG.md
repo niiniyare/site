@@ -1,5 +1,32 @@
 # Changelog
 
+## Build tooling and CI
+
+- `scripts/run.mjs` replaces hardcoded `next dev --webpack` / `next build --webpack` with a
+  platform check: `--webpack` is added only on Termux/Android (where Next's default bundler needs a
+  native binary some Termux installs don't have); a normal computer gets Next's own default. `next
+  start` never gets the flag, since it rejects it outright. `npm run dev`/`build`/`start`/
+  `typecheck` and the equivalent `make` targets both resolve to this one script.
+- `scripts/fix-shebangs.mjs` auto-corrects a real, previously-undocumented-in-code Termux bug: a
+  `#!/usr/bin/env node` shebang fails outright on Termux installs with no `/usr/bin/env`, breaking
+  `node_modules/.bin/*` **and the global `npm`/`npx` launchers themselves** — confirmed directly in
+  this project's own dev sandbox, where bare `npm`/`npx` had been unusable all session until this
+  fix. It's idempotent and a no-op on any other platform, wired into `postinstall` and every
+  relevant `make` target.
+- `Makefile` — `make help` lists every target (install, dev, build, start, typecheck, audit,
+  qa-links, qa-browser, qa, clean); the npm-dependent targets invoke npm via `node <resolved npm
+  path>` rather than bare `npm`, so they work even on a fresh Termux checkout before the shebang fix
+  has had a chance to run.
+- `@playwright/test` and `@axe-core/playwright` added as devDependencies, with a
+  `playwright.config.ts` pointing at `qa/`, so `qa/site.spec.ts` (written but unexecuted in the
+  rebrand work) is now actually runnable. Confirmed directly that it still cannot run inside this
+  project's Termux/Android sandbox — Playwright itself refuses with `Unsupported platform: android`,
+  not merely a missing Chromium binary.
+- `.github/workflows/ci.yml` — on every push and PR to `main`: typecheck, build, `npm audit
+  --omit=dev` in one job; a second job builds, starts the production server, runs the dependency-free
+  link crawl, and runs the full Playwright/axe suite against it on a real Ubuntu runner — the
+  environment this project's own sandbox could never provide.
+
 ## Awo Systems rebrand
 
 Full rebrand and redesign from "Tillora" (a structural prototype of a retail-software vendor's

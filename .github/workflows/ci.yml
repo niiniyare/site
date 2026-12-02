@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Typecheck, build, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm run build
+
+      - run: npm audit --omit=dev
+
+  qa:
+    name: Link crawl + Playwright/axe
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Chromium needs a real browser host, which this project's own dev
+      # sandbox (Termux/Android) can't provide — Playwright itself refuses
+      # to run there ("Unsupported platform: android"). A standard Ubuntu
+      # runner is exactly the environment qa/README.md asks for, so this
+      # job is where qa/site.spec.ts actually gets to run, not just exist.
+      - run: npx playwright install --with-deps chromium
+
+      - name: Start the production server, then run both QA suites
+        env:
+          QA_BASE_URL: http://localhost:3000
+        run: |
+          node scripts/run.mjs start -p 3000 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/ > /dev/null && break
+            sleep 1
+          done
+          node qa/crawl-links.mjs "$QA_BASE_URL"
+          npx playwright test
+          kill "$SERVER_PID"
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
