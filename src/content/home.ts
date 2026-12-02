@@ -1,114 +1,90 @@
 import {
-  BarChart3, Boxes, Package, ReceiptText, Store, Banknote, BookOpenCheck, Building2, FileText, KeyRound,
-  MessagesSquare, Rocket, ShoppingCart, Smartphone, Truck, Users, Wallet, GraduationCap,
+  Banknote, BarChart3, BookOpenCheck, Boxes, Building2, FileText, Lock,
+  MessagesSquare, Network, ScanBarcode, ShoppingCart, Smartphone, Truck,
+  Wallet, type LucideIcon,
 } from "lucide-react";
 import type { ScreenId } from "@/components/screens/ProductScreen";
 
-export const heroPoints = [
-  "Counter & online sales", "Mobile money & cash", "Books & reports",
-  "Customer follow-up", "Quotes & receipts", "Dispatch tracking",
+/** Hero segmented control. "fuel" uses an interim screen until Task 31 adds a forecourt screen. */
+export const heroIndustries: { id: string; label: string; screen: ScreenId; value: string }[] = [
+  { id: "fuel", label: "Fuel station", screen: "dashboard", value: "Pump sales, wetstock and station accounts in one record." },
+  { id: "retail", label: "Retail & wholesale", screen: "pos", value: "Counter, bulk pricing and branch stock, kept in agreement." },
+  { id: "restaurant", label: "Restaurant", screen: "pos", value: "Orders, kitchen tickets and recipe costing on one system." },
+  { id: "distribution", label: "Distribution", screen: "delivery", value: "Warehouse stock followed through to the customer's door." },
+  { id: "services", label: "Services", screen: "documents", value: "Projects, invoicing and profitability on one record." },
 ];
 
-export const steps = [
-  { icon: Store, title: "Ring up the items", text: "Scan or search at the counter, one piece or a full carton." },
-  { icon: ReceiptText, title: "Note how they paid", text: "Cash, mobile money, bank, or added to the customer's account." },
-  { icon: Package, title: "Shelf counts adjust", text: "Quantities change the moment the sale is saved." },
-  { icon: BarChart3, title: "Close with confidence", text: "Look over takings, debts and thin shelves before locking up." },
+export const philosophyPromises = [
+  { title: "Less effort", text: "Sophisticated business management without complicated systems or excessive administration." },
+  { title: "More clarity", text: "Reliable, consistent financial data gives decision-makers the complete context they need." },
+  { title: "Your data, your control", text: "The business keeps control of its own data, with access governed by roles, not guesswork." },
 ];
 
-export const features = [
-  { id: "pos", label: "Counter", icon: ShoppingCart, title: "Serve walk-ins and bulk buyers", text: "One counter screen that handles single items and bulk orders with their own prices.", tags: ["Single-item checkout", "Bulk price lists"] },
-  { id: "stock", label: "Inventory", icon: Boxes, title: "Know what is on the shelf", text: "Live quantities, reorder points and transfers between shops, without a recount.", tags: ["Reorder warnings", "Moves between branches"] },
-  { id: "money", label: "Credit", icon: Users, title: "Keep credit under control", text: "Every customer balance with its history, so follow-up starts from facts.", tags: ["Who owes what", "Reminder list"] },
-  { id: "dashboard", label: "Insight", icon: BarChart3, title: "Read today at a glance", text: "Sales, margin and payments for each branch, ready when you ask.", tags: ["Margin by day", "Branch comparison"] },
+export const systemModules: { id: string; title: string; text: string }[] = [
+  { id: "operations", title: "Operations", text: "Day-to-day activity, from counters and forecourts to warehouses and projects." },
+  { id: "finance", title: "Finance", text: "Reliable financial data, built from the same records operations creates." },
+  { id: "inventory", title: "Inventory", text: "Stock levels, movement and valuation, connected to every sale and purchase." },
+  { id: "intelligence", title: "Business intelligence", text: "A clear read of the business, without a separate recount." },
 ];
 
-export const setupPoints = [
-  "Bring in your catalogue, prices, people and opening counts",
-  "Agree payment types, receipt design, tax details and who can do what",
-  "Coach your staff and check back in the early weeks",
+export const principles: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: ScanBarcode, title: "Accessible technology", text: "Built around the people who use it, not around the technology itself." },
+  { icon: FileText, title: "Practical administration", text: "Everyday tasks stay short enough to learn on the job, not in a manual." },
+  { icon: Lock, title: "Data ownership", text: "The business keeps control of its own data, under roles it sets." },
 ];
 
-export const setupTrack = [
-  { title: "Walk us through your shop" },
-  { title: "We build your workspace" },
-  { title: "Open the counter" },
-];
-
-export const setupStats = [
-  { value: "3 steps", label: "Guided start" },
-  { value: "Live", label: "Team training" },
-  { value: "Simple", label: "Daily use" },
-];
-
-/** Placeholders. Replace with real, consented customer quotes before launch. */
-export const setupQuotes = [
-  { quote: "Describe how it felt to move your products and prices into the new system.", who: "Sample customer", role: "Shop owner" },
-  { quote: "Describe what your staff could do on their own after the first week.", who: "Sample customer", role: "Branch manager" },
-  { quote: "Describe the part of setup where help from the team mattered most.", who: "Sample customer", role: "Wholesale director" },
-];
-
-export const setupPillars = [
-  { icon: Rocket, title: "Start small", text: "Begin with the products and counter you already have." },
-  { icon: KeyRound, title: "Roles and limits", text: "Decide who can discount, refund or view profit." },
-  { icon: GraduationCap, title: "Learned on shift", text: "Short screens that a new cashier can learn on shift." },
-];
-
-export const showcase: {
-  id: string; label: string; icon: typeof Boxes; screen: ScreenId; title: string; text: string; points: string[];
-}[] = [
-  { id: "dashboard", label: "Dashboard", icon: BarChart3, screen: "dashboard", title: "Today's figures, side by side", text: "Sales, margin, payments, stock value and shop activity together.", points: ["Today's sales and profit", "Performance by shop", "Fast and slow movers"] },
-  { id: "pos", label: "Point of sale", icon: ShoppingCart, screen: "pos", title: "A counter that keeps up", text: "Try it: add items, choose how the customer pays and complete a demo sale.", points: ["Tap to add products", "Cash, mobile money or credit", "Clear running total"] },
-  { id: "stock", label: "Stock control", icon: Boxes, screen: "stock", title: "Stock you can trust", text: "See quantities, reorder points and what is moving between shops.", points: ["Low-stock flags", "Expiry and batch notes", "Transfers between shops"] },
-  { id: "money", label: "Money & receipts", icon: Wallet, screen: "money", title: "Match money to receipts", text: "Each payment sits next to the sale it settles.", points: ["Split by payment type", "Unmatched payments listed", "Credit balances in view"] },
-  { id: "branches", label: "Multiple shops", icon: Building2, screen: "branches", title: "Check every branch from one place", text: "Compare takings, stock value and open issues across shops.", points: ["Side-by-side totals", "Branch stock value", "Who is on duty"] },
-];
+/** Sample org structure. All names and counts are illustrative. */
+export const orgSample = {
+  group: "Sample Group Holdings",
+  subsidiaries: [
+    { name: "Sample Retail Co.", branches: 4 },
+    { name: "Sample Distribution Ltd.", branches: 2 },
+    { name: "Sample Services Ltd.", branches: 1 },
+  ],
+};
 
 export const toolFilters = [
   { id: "all", label: "Everything" },
-  { id: "payments", label: "Money in" },
+  { id: "payments", label: "Payments" },
+  { id: "banking", label: "Banking" },
   { id: "tax", label: "Tax" },
-  { id: "messages", label: "Messaging" },
+  { id: "devices", label: "Devices & IoT" },
+  { id: "messaging", label: "Messaging" },
 ] as const;
 
 export type ToolCategory = Exclude<(typeof toolFilters)[number]["id"], "all">;
+export type ToolStatus = "Planned" | "By design";
 
-export const tools: { name: string; kind: string; category: ToolCategory; icon: typeof Boxes; text: string }[] = [
-  { name: "M-Pesa", kind: "Mobile money", category: "payments", icon: Smartphone, text: "Match mobile money payments to sales." },
-  { name: "Bank collections", kind: "Banking", category: "payments", icon: Building2, text: "Follow payments that arrive by bank." },
-  { name: "Card payments", kind: "Card and online", category: "payments", icon: Wallet, text: "Take card and online checkout payments." },
-  { name: "MTN MoMo", kind: "Mobile money", category: "payments", icon: Banknote, text: "Record mobile money across more markets." },
-  { name: "PayPal", kind: "Online wallet", category: "payments", icon: Banknote, text: "Accept payments from customers abroad." },
-  { name: "KRA eTIMS", kind: "Tax invoicing", category: "tax", icon: BookOpenCheck, text: "Prepare sales records for tax invoicing." },
-  { name: "WhatsApp Business", kind: "Messaging", category: "messages", icon: MessagesSquare, text: "Share receipts and reminders in chat." },
-  { name: "Bulk SMS", kind: "Messaging", category: "messages", icon: Smartphone, text: "Send offers and balance reminders by text." },
-  { name: "Email delivery", kind: "Messaging", category: "messages", icon: FileText, text: "Email invoices and statements to customers." },
+export const tools: { name: string; kind: string; category: ToolCategory; icon: LucideIcon; text: string; status: ToolStatus }[] = [
+  { name: "M-Pesa", kind: "Mobile money", category: "payments", icon: Smartphone, text: "Match mobile money payments to sales.", status: "Planned" },
+  { name: "Card & online payments", kind: "Card and online", category: "payments", icon: Wallet, text: "Take card and online checkout payments.", status: "Planned" },
+  { name: "Bank collections", kind: "Banking", category: "banking", icon: Building2, text: "Follow payments that arrive by bank.", status: "Planned" },
+  { name: "Bank statement import", kind: "Banking", category: "banking", icon: Banknote, text: "Bring bank statements in for reconciliation.", status: "Planned" },
+  { name: "KRA eTIMS", kind: "Tax invoicing", category: "tax", icon: BookOpenCheck, text: "Prepare sales records for tax invoicing.", status: "Planned" },
+  { name: "Forecourt pump controllers", kind: "Devices & IoT", category: "devices", icon: Network, text: "Receive pump and tank readings from forecourt hardware.", status: "Planned" },
+  { name: "Barcode scanners & printers", kind: "Devices & IoT", category: "devices", icon: ScanBarcode, text: "Standard scanners and receipt printers at the counter.", status: "By design" },
+  { name: "WhatsApp Business", kind: "Messaging", category: "messaging", icon: MessagesSquare, text: "Share receipts and reminders in chat.", status: "Planned" },
+  { name: "Bulk SMS", kind: "Messaging", category: "messaging", icon: Smartphone, text: "Send offers and balance reminders by text.", status: "Planned" },
+  { name: "Email delivery", kind: "Messaging", category: "messaging", icon: FileText, text: "Email invoices and statements to customers.", status: "By design" },
 ];
 
-export const currencies = ["KES", "USD"] as const;
-export type Currency = (typeof currencies)[number];
-
-export const plans: {
-  id: "starter" | "growth" | "business"; name: string; text: string;
-  price: Record<Currency, number>; featured?: boolean; features: string[];
-}[] = [
-  { id: "starter", name: "Starter", text: "For one counter getting off paper.", price: { KES: 1500, USD: 12 }, features: ["1 shop", "Up to 3 staff accounts", "Point of sale and stock", "Daily sales report"] },
-  { id: "growth", name: "Growth", text: "For busy shops that sell on credit.", price: { KES: 3500, USD: 27 }, featured: true, features: ["Up to 3 shops", "Up to 12 staff accounts", "Customer credit and reminders", "Roles and permissions", "Profit reports"] },
-  { id: "business", name: "Business", text: "For branches, wholesale and back office.", price: { KES: 8500, USD: 65 }, features: ["Unlimited shops", "Unlimited staff accounts", "Accounting workspace", "Transfers and approvals", "Priority onboarding"] },
+export const plans: { id: "starter" | "growth" | "group"; name: string; text: string; featured?: boolean; features: string[] }[] = [
+  { id: "starter", name: "Starter", text: "For one operating unit getting off fragmented tools.", features: ["One location", "Core operations and finance", "Standard support"] },
+  { id: "growth", name: "Growth", text: "For growing, multi-branch operations.", featured: true, features: ["Several branches, compared side by side", "Inventory and purchasing", "Roles and permissions", "Priority onboarding"] },
+  { id: "group", name: "Group", text: "For multi-subsidiary groups and complex operations.", features: ["Consolidated group reporting", "Multiple subsidiaries, one structure", "Data ownership controls", "Dedicated onboarding"] },
 ];
 
-/** Placeholder stories. Replace with real, consented customer quotes before launch. */
-export const stories = [
-  { tag: "Busy till", type: "Retail shop", quote: "Describe how checkout changed at a busy counter, in the owner's own words." },
-  { tag: "Closing checks", type: "Hardware store", quote: "Describe what the manager now checks at closing time and why it matters." },
-  { tag: "Bulk and walk-in", type: "Wholesale distributor", quote: "Describe how bulk and walk-in sales are handled side by side." },
-  { tag: "Rush hour", type: "Electronics store", quote: "Describe how staff find items and issue receipts during rush hours." },
-  { tag: "One workspace", type: "Growing business", quote: "Describe which records moved into one place and what that replaced." },
-  { tag: "Second branch", type: "Two-branch retailer", quote: "Describe how the owner follows a second shop without being there." },
-  { tag: "Expiry watch", type: "Pharmacy", quote: "Describe how expiry dates and reorders are watched each week." },
-  { tag: "After service", type: "Restaurant", quote: "Describe how the day's takings are confirmed after service." },
-  { tag: "Shelf counts", type: "Corner shop", quote: "Describe a moment when live quantities prevented a lost sale." },
-  { tag: "Credit accounts", type: "Family wholesaler", quote: "Describe how customer balances are followed up." },
+export const outcomes = [
+  { before: "Sales, stock and accounts live in separate tools that rarely agree.", after: "One connected system where operations and finance tell the same story." },
+  { before: "Branch and subsidiary figures are gathered by hand, after the fact.", after: "Branches and subsidiaries roll up into one view as they trade." },
+  { before: "Reconciling payments, stock and receipts is a manual, recurring task.", after: "Each sale updates stock, payments and reports together, once." },
 ];
 
-export const announcement = "New here? Walk through the counter, stock and money screens with sample data.";
+export const tourSteps: { id: string; label: string; icon: LucideIcon; screen: ScreenId; title: string; text: string; points: string[] }[] = [
+  { id: "dashboard", label: "Dashboard", icon: BarChart3, screen: "dashboard", title: "Today's figures, side by side", text: "Sales, margin, payments, stock value and activity together.", points: ["Today's sales and margin", "Performance by branch", "Fast and slow movers"] },
+  { id: "pos", label: "Point of sale", icon: ShoppingCart, screen: "pos", title: "A counter that keeps up", text: "Try it: add items, choose how the customer pays and complete a demo sale.", points: ["Tap to add products", "Cash, mobile money or credit", "Clear running total"] },
+  { id: "forecourt", label: "Forecourt & wetstock", icon: Network, screen: "stock", title: "Pump sales and tank variance in one place", text: "Pump readings, tank dips and the variance between them, by shift.", points: ["Litres and sales per pump", "Dip vs. book variance", "Shift close summary"] },
+  { id: "stock", label: "Stock & purchasing", icon: Boxes, screen: "stock", title: "Stock you can trust", text: "Quantities, reorder points and what is moving, tied to purchasing.", points: ["Low-stock flags", "Supplier purchase orders", "Transfers between branches"] },
+  { id: "finance", label: "Finance & reports", icon: Wallet, screen: "money", title: "Money matched to records", text: "Each payment sits next to the sale or invoice it settles.", points: ["Split by payment type", "Unmatched payments listed", "Reports ready when asked"] },
+  { id: "branches", label: "Branches", icon: Truck, screen: "branches", title: "Compare every branch from one place", text: "Takings, stock value and open issues, side by side.", points: ["Side-by-side totals", "Branch stock value", "Open issues flagged"] },
+];

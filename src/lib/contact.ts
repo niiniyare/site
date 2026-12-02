@@ -4,9 +4,9 @@ export const topics = [
   { value: "setup", label: "Book a setup call" },
   { value: "callback", label: "Request a call back" },
   { value: "connections", label: "Ask about connections" },
-  { value: "plan-starter", label: "Ask about the Starter plan" },
-  { value: "plan-growth", label: "Ask about the Growth plan" },
-  { value: "plan-business", label: "Ask about the Business plan" },
+  { value: "plan-starter", label: "Talk about the Starter tier" },
+  { value: "plan-growth", label: "Talk about the Growth tier" },
+  { value: "plan-group", label: "Talk about the Group tier" },
 ] as const;
 
 export type Topic = (typeof topics)[number]["value"];

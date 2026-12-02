@@ -1,0 +1,32 @@
+import { Backdrop } from "@/components/ui/Backdrop";
+import { SectionHeading, container, sectionSpacing } from "@/components/ui/SectionHeading";
+import { orgSample } from "@/content/home";
+import { cn } from "@/lib/cn";
+
+export function WhoItsFor() {
+  return (
+    <section id="who-for" data-anchor aria-labelledby="who-for-title" className="relative isolate">
+      <Backdrop tone="tint" />
+      <div className={cn(container, sectionSpacing)}>
+        <SectionHeading id="who-for-title" eyebrow="Who Awo is for" title="Organisations with more than one moving part."
+          lead="Multi-department, multi-location, multi-activity and multi-subsidiary organisations, whether they sell products, manufacture goods, distribute inventory or provide services." />
+
+        <div className="mt-12 rounded-panel border border-ink/10 bg-white p-6 shadow-card sm:p-10">
+          <p className="text-xs font-semibold tracking-[0.12em] text-slate-500 uppercase">Illustrative structure &middot; sample data</p>
+          <div className="mt-5 flex flex-col items-center gap-6">
+            <div className="rounded-full border border-royal/30 bg-brand-50 px-6 py-3 text-sm font-semibold text-royal">{orgSample.group}</div>
+            <div className="h-6 w-px bg-ink/15" aria-hidden />
+            <div className="grid w-full gap-4 sm:grid-cols-3">
+              {orgSample.subsidiaries.map((sub) => (
+                <div key={sub.name} className="rounded-card border border-ink/10 bg-brand-50/40 p-4 text-center">
+                  <p className="text-sm font-semibold text-ink">{sub.name}</p>
+                  <p className="mt-1 text-xs text-slate-500">{sub.branches} {sub.branches === 1 ? "branch" : "branches"}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

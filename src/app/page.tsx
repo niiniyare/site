@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { ProgressRail } from "@/components/layout/ProgressRail";
+import { Contact } from "@/components/sections/Contact";
+import { ConnectedSystem } from "@/components/sections/ConnectedSystem";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
+import { Industries } from "@/components/sections/Industries";
 import { Integrations } from "@/components/sections/Integrations";
-import { Overview } from "@/components/sections/Overview";
+import { Outcomes } from "@/components/sections/Outcomes";
+import { Philosophy } from "@/components/sections/Philosophy";
 import { Pricing } from "@/components/sections/Pricing";
-import { Setup } from "@/components/sections/Setup";
-import { Showcase } from "@/components/sections/Showcase";
-import { Testimonials } from "@/components/sections/Testimonials";
+import { Principles } from "@/components/sections/Principles";
+import { ProductTour } from "@/components/sections/ProductTour";
+import { WhoItsFor } from "@/components/sections/WhoItsFor";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -14,13 +19,18 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Overview />
-      <Setup />
-      <Showcase />
+      <ProgressRail />
+      <Philosophy />
+      <ConnectedSystem />
+      <Industries />
+      <ProductTour />
+      <Principles />
+      <WhoItsFor />
       <Integrations />
       <Pricing />
-      <Testimonials />
+      <Outcomes />
       <Faq />
+      <Contact />
     </>
   );
 }

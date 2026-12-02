@@ -1,10 +1,11 @@
 import { questions } from "./faq";
+import { industries } from "./industries";
 import { infoPages } from "./info";
 import { menuGroups, sectionNav } from "./navigation";
 
 export interface SearchEntry {
   title: string;
-  tag: "Screen" | "Page" | "Section" | "Guide" | "Question";
+  tag: "Page" | "Section" | "Industry" | "Question";
   description: string;
   href: string;
 }
@@ -19,14 +20,11 @@ function build(): SearchEntry[] {
   };
   for (const groups of Object.values(menuGroups))
     for (const link of groups.flatMap((g) => g.links))
-      add({
-        title: link.label,
-        tag: link.href.startsWith("/#inside-") ? "Screen" : link.href.startsWith("/info/guide") ? "Guide" : "Page",
-        description: link.description ?? "",
-        href: link.href,
-      });
+      add({ title: link.label, tag: "Page", description: link.description ?? "", href: link.href });
+  for (const industry of industries)
+    add({ title: industry.title, tag: "Industry", description: industry.capability, href: `/industries/${industry.slug}` });
   for (const [slug, page] of Object.entries(infoPages))
-    add({ title: page.title, tag: slug.startsWith("guide") ? "Guide" : "Page", description: page.summary, href: `/info/${slug}` });
+    add({ title: page.title, tag: "Page", description: page.summary, href: `/info/${slug}` });
   for (const { id, label } of sectionNav)
     add({ title: label, tag: "Section", description: "On the home page", href: `/#${id}` });
   for (const { id, q, a } of questions) add({ title: q, tag: "Question", description: a, href: `/faq#faq-${id}` });

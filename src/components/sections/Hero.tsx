@@ -1,44 +1,79 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { useState, type KeyboardEvent } from "react";
+import { ArrowRight } from "lucide-react";
 import { ProductScreen } from "@/components/screens/ProductScreen";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { buttonClass } from "@/components/ui/Button";
+import { Ribbon } from "@/components/ui/Ribbon";
 import { TrialLink } from "@/components/ui/ActionLinks";
 import { container } from "@/components/ui/SectionHeading";
-import { heroPoints } from "@/content/home";
+import { heroIndustries } from "@/content/home";
 import { cn } from "@/lib/cn";
-import { TourPlayer } from "./TourPlayer";
 
 export function Hero() {
+  const [active, setActive] = useState(0);
+  const current = heroIndustries[active];
+
+  function onKeyDown(event: KeyboardEvent) {
+    const next = {
+      ArrowRight: (active + 1) % heroIndustries.length,
+      ArrowLeft: (active - 1 + heroIndustries.length) % heroIndustries.length,
+      Home: 0,
+      End: heroIndustries.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    document.querySelectorAll<HTMLElement>('[data-hero-tab]')[next]?.focus();
+  }
+
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden border-b border-white/60">
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       <Backdrop tone="hero" />
-      <div className={cn(container, "grid items-center gap-7 py-7 sm:py-12 lg:min-h-[min(calc(100svh-6.5rem),50rem)] lg:grid-cols-12 lg:gap-8 lg:py-16")}>
+      <div className={cn(container, "grid items-center gap-7 py-10 sm:py-14 lg:grid-cols-12 lg:gap-8 lg:py-20")}>
         <div className="max-w-2xl lg:col-span-5">
-          <h1 id="hero-title" className="text-[2.125rem] leading-[1.08] font-semibold tracking-[-0.025em] sm:text-5xl lg:text-[3.625rem]">
-            Every shop, sale and shilling.
-            <span className="block text-brand-950">One clear system.</span>
+          <p className="text-sm font-semibold italic text-royal">{"Let complexity find its order."}</p>
+          <h1 id="hero-title" className="mt-3 text-[2.125rem] leading-[1.06] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[3.375rem]">
+            One connected system for every part of the business.
           </h1>
-          <p className="mt-5 max-w-xl text-[0.9375rem] leading-[1.65] text-ink/90 sm:text-[1.0625rem]">
-            Know what you sold, what is left and who still owes you, from the counter, the stock room and the back office.
+          <p className="mt-5 max-w-xl text-[0.9375rem] leading-[1.65] text-slate-700 sm:text-[1.0625rem]">
+            Awo Systems connects operations, finance and decision-making, replacing fragmented
+            tools with one systematic way of running the business.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <TrialLink className={buttonClass("navy", "lg")}>Try for free</TrialLink>
-            <Link href="/#pricing" className={buttonClass("glass", "lg")}>See sample pricing <ArrowRight className="size-4" aria-hidden /></Link>
+            <TrialLink className={buttonClass("brand", "lg")}>Book a demo</TrialLink>
+            <Link href="/industries" className={buttonClass("outline", "lg")}>Explore industries <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
-          <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-ink/15 pt-4 sm:grid-cols-3">
-            {heroPoints.map((point) => (
-              <li key={point} className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink sm:text-xs">
-                <CircleCheck className="size-3.5 shrink-0 text-brand-700" aria-hidden />{point}
-              </li>
-            ))}
-          </ul>
+
+          <div className="mt-9 border-t border-ink/10 pt-5">
+            <p className="text-xs font-semibold tracking-[0.1em] text-slate-500 uppercase" id="hero-switcher-label">I run a</p>
+            <div role="tablist" aria-labelledby="hero-switcher-label" onKeyDown={onKeyDown} className="mt-3 flex flex-wrap gap-2">
+              {heroIndustries.map((industry, i) => {
+                const selected = i === active;
+                return (
+                  <button key={industry.id} type="button" role="tab" data-hero-tab id={`hero-tab-${industry.id}`}
+                    aria-selected={selected} aria-controls="hero-value" tabIndex={selected ? 0 : -1}
+                    onClick={() => setActive(i)}
+                    className={cn("rounded-full border px-4 py-2 text-[0.8125rem] font-semibold transition",
+                      selected ? "border-royal bg-royal text-white" : "border-ink/15 bg-white text-ink hover:border-royal/40")}>
+                    {industry.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p id="hero-value" aria-live="polite" className="mt-4 text-sm font-medium text-slate-700">{current.value}</p>
+          </div>
         </div>
+
         <div className="relative lg:col-span-7">
-          <div className="rounded-panel border border-white/70 bg-white/55 p-1.5 shadow-frame backdrop-blur sm:p-2.5">
-            <ProductScreen id="dashboard" />
+          <div className="pointer-events-none absolute -inset-10 -z-10 hidden lg:block">
+            <Ribbon variant="hero" />
           </div>
-          <TourPlayer />
+          <div key={current.id} className="animate-swap rounded-panel border border-ink/10 bg-white p-1.5 shadow-frame sm:p-2.5">
+            <ProductScreen id={current.screen} />
+          </div>
         </div>
       </div>
     </section>
