@@ -320,12 +320,16 @@ for (const [width, cols] of [[768, 2], [390, 1]] as const) {
     await page.setViewportSize({ width, height: 1200 });
     await page.goto(BASE + "/#industries");
     const m = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
-      const tiles = [...grid.children].map((li) => li.getBoundingClientRect());
+      // Phones show the first six until "Show all" is pressed; the rest are
+      // display:none and have no box, so only rendered tiles are measured.
+      const tiles = [...grid.children].filter((li) => li.getClientRects().length).map((li) => li.getBoundingClientRect());
       const uniq = (xs: number[]) => [...new Set(xs.map((v) => Math.round(v)))];
-      return { tiles: tiles.length, cols: uniq(tiles.map((t) => t.left)).length,
+      return { total: grid.children.length, tiles: tiles.length, cols: uniq(tiles.map((t) => t.left)).length,
                widths: uniq(tiles.map((t) => Math.round(t.width))).length };
     });
-    expect(m.tiles).toBe(10);
+    // Every industry stays in the markup even when the phone list is cut short
+    expect(m.total, "all ten industries in the markup").toBe(10);
+    expect(m.tiles, "rendered tiles").toBeGreaterThanOrEqual(6);
     expect(m.cols, `columns at ${width}px`).toBe(cols);
     // Every tile the same width here, so ten tiles fill the rows exactly
     expect(m.widths, "all tiles the same width below lg").toBe(1);

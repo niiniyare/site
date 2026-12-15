@@ -16,7 +16,7 @@ export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-10";
  * scrolling between every section. About a quarter less on phones, a seventh
  * less from `sm`.
  */
-export const sectionSpacing = "py-12 sm:py-20 lg:py-24";
+export const sectionSpacing = "py-12 sm:py-16 lg:py-20";
 
 /** A short italic tagline-style accent line, not the old dot+uppercase eyebrow. */
 export function Eyebrow({ children, light, className }: { children: ReactNode; light?: boolean; className?: string }) {
