@@ -89,7 +89,7 @@ export function Header() {
       }}>
       {/* Desktop: one row, logo left, menu centre, actions right */}
       <div className="hidden border-b border-line xl:block">
-        <div className={cn(container, "grid h-16 grid-cols-[1fr_auto_1fr] items-center")}>
+        <div data-header-inner className={cn(container, "grid h-16 grid-cols-[1fr_auto_1fr] items-center")}>
           <Logo eager />
           <nav aria-label="Main" className="h-full justify-self-center">
             <ul className="flex h-full">
@@ -121,8 +121,8 @@ export function Header() {
       </div>
 
       {/* Phone and tablet: one row, full menu lives in the slide-in sheet */}
-      <div className="xl:hidden">
-        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-line px-1 sm:px-4">
+      <div className="border-b border-line xl:hidden">
+        <div data-header-inner className={cn(container, "grid h-14 grid-cols-[1fr_auto_1fr] items-center")}>
           <div className="flex">
             <button type="button" className={iconButton} aria-label={panel === "mobile" ? "Close menu" : "Open menu"}
               aria-expanded={panel === "mobile"} aria-controls="header-panel" onClick={(e) => toggle("mobile", e.currentTarget)}>

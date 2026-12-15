@@ -48,6 +48,7 @@ Copy `.env.example` to `.env.local`. Values are read at build time, so rebuild a
 src/config/site.ts       brand name, tagline, contacts
 src/content/              modules, statuses, navigation, home-page content, industries, FAQ, info placeholders, search
 src/components/ui/        buttons, headings, Ribbon motif, backdrops, accordion, logo
+                          (SectionHeading.tsx also exports the one page `container`)
 src/components/layout/    header, mega menus, mobile sheet, progress rail, chat widget, footer
 src/components/sections/  one file per home-page section
 src/components/screens/   product screens drawn in HTML with sample data (one kit in primitives.tsx)
@@ -64,6 +65,24 @@ docs/                     content-claims.md (generated), screenshots/, source/ (
 Makefile                  `make help` for every target
 .github/workflows/ci.yml  CI: typecheck, build, audit, link crawl, Playwright + axe
 ```
+
+### The page gutter
+
+`container` in `src/components/ui/SectionHeading.tsx` is the single definition of the page
+gutter, used by the header, every section and the footer so the three always line up:
+
+```
+mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-10
+```
+
+20px on phones, 24px from `sm`, 40px from `lg`, and the padding is never removed at any width —
+`max-w-7xl` (80rem) alone caps the content. It used to end in a reset to zero padding at `xl`,
+which, because the cap is *exactly* 1280px, took the gutter away completely at a 1280px viewport:
+the logo, headings, cards and buttons sat on the screen edge. If a width ever needs a different
+gutter, change it here rather than adding a one-off override to a page, and keep the phone/tablet
+header row (`data-header-inner` in `Header.tsx`) on the same constant. `qa/site.spec.ts` measures
+the gutter at 1024, 1279, 1280, 1281, 1366, 1440 and 1920px, and the phone widths separately; the
+overflow test cannot catch a *missing* gutter, only an oversized element.
 
 ### Editing the logo or palette
 
@@ -215,5 +234,3 @@ runner provides the browser this sandbox can't.
 
 - "Talk to us" lists ways to reach the team. It is not a live chat.
 - Every product screen is hand-drawn HTML with invented sample data, not a screenshot.
-- Page content runs to the window edge at exactly 1280px wide; adjust `container` in
-  `src/components/ui/SectionHeading.tsx` if a margin is wanted there.

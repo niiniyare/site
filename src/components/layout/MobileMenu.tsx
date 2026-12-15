@@ -14,7 +14,7 @@ import { mainNav, menuGroups } from "@/content/navigation";
 export function MobileMenu() {
   return (
     <nav aria-label="Menu" className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6 [scroll-padding-bottom:1rem] sm:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 [scroll-padding-bottom:1rem] sm:px-6">
         {mainNav.map((entry) => {
           if (!("menu" in entry))
             return (
@@ -62,7 +62,7 @@ export function MobileMenu() {
           <ThemeToggle />
         </div>
       </div>
-      <div data-menu-bar className="flex shrink-0 gap-2.5 border-t border-line bg-surface px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
+      <div data-menu-bar className="flex shrink-0 gap-2.5 border-t border-line bg-surface px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
         <ContactLink topic="sales" className={buttonClass("outline", "md", "flex-1")}>Contact</ContactLink>
         <DemoLink className={buttonClass("brand", "md", "flex-1")}>Book a demo</DemoLink>
       </div>

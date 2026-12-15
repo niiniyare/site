@@ -26,7 +26,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-3 py-4" onKeyDown={onKeyDown}>
+    <div className="mx-auto w-full max-w-2xl px-5 py-4 sm:px-6" onKeyDown={onKeyDown}>
       <form role="search" className="flex items-center gap-2 rounded-lg border border-line-strong px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
         onSubmit={(e) => {
           e.preventDefault();
