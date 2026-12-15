@@ -25,7 +25,7 @@ export function ModulesGlance() {
           {moduleGroups.map((g) => (
             <div key={g.id}>
               <h3 className="border-b border-inverse-line pb-2 text-[0.6875rem] font-semibold tracking-[0.14em] text-inverse-text uppercase">{g.label}</h3>
-              <ul className={cn("mt-3 grid gap-2", g.id === "core" && "sm:grid-cols-2")}>
+              <ul className={cn("mt-3 grid grid-cols-2 gap-2 max-[380px]:grid-cols-1 lg:grid-cols-1", g.id === "core" && "lg:grid-cols-2")}>
                 {modulesInGroup(g.id).map((m) => (
                   <li key={m.slug}>
                     <Link href={moduleHref(m.slug)} className="flex h-full flex-col gap-2 rounded-card border border-inverse-line bg-white/5 p-4 transition hover:border-inverse-accent">

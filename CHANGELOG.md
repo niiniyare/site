@@ -1,5 +1,100 @@
 # Changelog
 
+## Layout, phone and claims fixes from the site review
+
+Verified from CI screenshot artifacts and the Playwright/axe suite: the
+development host is Termux/Android, where Playwright refuses to start
+("Unsupported platform: android") and the Chromium it downloads needs glibc
+libraries Termux does not package. CI is therefore where this work is looked
+at as well as tested — `qa/visual.spec.ts` captures the pages and CI uploads
+them.
+
+### Side gutter (the 1280px bug)
+
+- `container` in `src/components/ui/SectionHeading.tsx` no longer resets its
+  padding to zero at `xl`. `max-w-7xl` is exactly 80rem, so that reset removed
+  the gutter completely at a 1280px viewport: the logo, headings, cards and
+  buttons sat on the screen edge. Content left edge at 1280px: **0px to 40px**;
+  at 1366px **43px to 83px**.
+- One definition everywhere. The phone and tablet header row had its own,
+  tighter padding scale and never lined up with the sections under it; it now
+  uses the same container, with the bottom border moved to the outer wrapper so
+  it stays full-bleed. `/faq` dropped its one-off override.
+- New gutter test at 1024, 1279, 1280, 1281, 1366, 1440 and 1920px. The
+  existing overflow test could only ever catch an element *wider* than the
+  viewport, never a missing gutter, which is why the bug shipped.
+
+### Phones
+
+- Gutter 8px to **20px** (24px from `sm`, 40px from `lg`), through the same
+  container: sections, header row, mobile menu, action bar and search panel.
+- 44px touch targets for the header "Sign in" link and the mobile menu rows.
+- **Product screens are readable.** They are drawn on a fixed 960x600 canvas
+  and scaled to fit, which at 390px meant a scale of about 0.35 and text about
+  3px tall. Below `md` each screen now shows only its focus region, and the
+  crop drops the fixed-canvas machinery altogether — no aspect ratio, no
+  transform, no container query — so text renders at exactly its authored size
+  at every phone width rather than at the mercy of a scale factor. What to hide
+  is derived from the markup (anything that neither is nor contains the element
+  marked `data-focus`), so one marker per screen is enough and no hand-measured
+  rectangle can drift out of step with the layout. Tables keep only the columns
+  that carry the point. The whole screen is one tap away in a native
+  `<dialog>`; the "Sample data" caption is in both. Tablet and desktop render
+  exactly as before.
+
+### A shorter home page
+
+- Section padding 80/96/112px to 60/80/96.
+- Product tour: five stacked cards, each carrying its own screen, become one
+  tabbed panel showing one screen at a time.
+- Integrations: six cards on phones behind an accessible "Show all ten
+  connections" button. The cards stay in the markup, so the desktop grid is
+  untouched and nothing is hidden from search or from a phone with JavaScript
+  off.
+- Leads that restated the heading above them are trimmed.
+- A test holds the page under 17,000px at 390px and 13,500px at 1440px.
+
+### Smaller visual fixes
+
+- **Hero ribbon** was drawn with `preserveAspectRatio="slice"`, so the
+  composition was cropped to its box and all that showed was a vertical sliver
+  of coloured arcs cut off against the product window — it read as a rendering
+  bug. It uses `meet` now and is drawn for the job: tangled at the left,
+  passing behind the window, resolving into one line that runs off the right
+  edge, which is what makes the occlusion read as deliberate.
+- **Industries bento.** Ten tiles in a plain three-column grid left Healthcare
+  alone on the last row. A 2x2 hero, two tiles two columns wide and seven
+  single cells is 15 cells, exactly five full rows of three — the only
+  arrangement of three featured and seven standard tiles that tiles a
+  three-column grid with no hole. Two columns on tablet, one on phones. A test
+  probes every cell for holes.
+- **Product tour on desktop** expands only the step being read and collapses
+  the rest to one line, so the sticky screen and the text stay in view
+  together; the list ran about 2,000px against a 400px screen.
+- **Hero switcher** label "I RUN A" to "I run a…".
+
+### Claims
+
+- Present-tense statements about what the product does, for a product whose
+  every module is In development, reworded as design intent across the home
+  page, the site description (which travels into every page's meta, Open Graph,
+  Twitter card and Organization JSON-LD with no status chip beside it), the FAQ
+  (whose answers become FAQPage JSON-LD, where a visual status chip does not
+  travel), the platform page, the about page and the footer.
+- `npm run claims` now also registers public copy outside `modules.ts` — 82
+  rows with file, line, wording, whether it reads as a behaviour claim and
+  whether the owner must confirm it.
+- No status changed. Nothing is marked Available.
+
+### Tooling
+
+- `npm run typecheck:qa` checks `qa/` and `playwright.config.ts`, which
+  `tsconfig.json` excludes because Next does not compile them. Until now the QA
+  suite's own code was type-checked by nothing.
+- CI uploads the Playwright report, test results and screenshots (14 days) and
+  prints page weight and request counts at 390 and 1440px from a real browser.
+
+
 ## Modules, module pages and light / dark / system theme
 
 ### Fixes (phone screenshots)

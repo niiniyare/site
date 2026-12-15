@@ -392,6 +392,18 @@
   grid-template-columns: var(--cols);
 }
 
+/*
+ * PhoneReveal: a long list is cut to its first few items on phones until the
+ * visitor asks for the rest. The items stay in the markup and are only hidden,
+ * so every link is still crawlable and still there with JavaScript off, and
+ * nothing changes above the `sm` breakpoint.
+ */
+@media (max-width: 39.999rem) {
+  [data-phone-reveal="6"]:not([data-all]) > ul > li:nth-child(n + 7) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

@@ -53,26 +53,36 @@ async function assertNoOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     const limit = window.innerWidth;
     if (document.documentElement.scrollWidth <= limit + 1) return null;
-    let worst: { selector: string; right: number } | null = null;
+    // A decorative circle inside an `overflow-hidden` parent still has a wide
+    // layout box but adds nothing to the scroll area, so clipped elements are
+    // skipped: otherwise the widest box is reported and it is never the cause.
+    const clipped = (el: Element, right: number) => {
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const o = getComputedStyle(n);
+        const hides = /hidden|clip|auto|scroll/.test(o.overflowX);
+        if (hides && n.getBoundingClientRect().right + window.scrollX <= right - 1) return true;
+      }
+      return false;
+    };
+    const over: { selector: string; right: number }[] = [];
     for (const el of document.querySelectorAll<HTMLElement>("body *")) {
       const box = el.getBoundingClientRect();
       if (!box.width || !box.height) continue;
       const right = box.right + window.scrollX;
-      if (right <= limit + 1) continue;
-      if (!worst || right > worst.right) {
-        const id = el.id ? `#${el.id}` : "";
-        const cls = el.className && typeof el.className === "string"
-          ? "." + el.className.trim().split(/\s+/).slice(0, 4).join(".")
-          : "";
-        worst = { selector: `${el.tagName.toLowerCase()}${id}${cls}`, right };
-      }
+      if (right <= limit + 1 || clipped(el, right)) continue;
+      const id = el.id ? `#${el.id}` : "";
+      const cls = el.className && typeof el.className === "string"
+        ? "." + el.className.trim().split(/\s+/).slice(0, 4).join(".")
+        : "";
+      over.push({ selector: `${el.tagName.toLowerCase()}${id}${cls}`, right: Math.round(right) });
     }
-    return { scrollWidth: document.documentElement.scrollWidth, limit, worst };
+    over.sort((a, b) => b.right - a.right);
+    return { scrollWidth: document.documentElement.scrollWidth, limit, over: over.slice(0, 3) };
   });
   expect(
     overflow,
     overflow
-      ? `page scrolls sideways: scrollWidth ${overflow.scrollWidth} > ${overflow.limit}; widest is ${overflow.worst?.selector} reaching ${Math.round(overflow.worst?.right ?? 0)}px`
+      ? `page scrolls sideways: scrollWidth ${overflow.scrollWidth} > ${overflow.limit}; unclipped elements past the edge: ${overflow.over.map((o) => `${o.selector} @ ${o.right}px`).join(", ") || "none found (check a transform or a negative margin)"}`
       : "",
   ).toBeNull();
 }
