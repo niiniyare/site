@@ -48,8 +48,33 @@ const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
 
 async function assertNoOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  expect(overflow, "document.documentElement.scrollWidth exceeds window.innerWidth").toBe(false);
+  // Naming the widest element turns "something overflows" into something
+  // actionable: the message says which element and by how much.
+  const overflow = await page.evaluate(() => {
+    const limit = window.innerWidth;
+    if (document.documentElement.scrollWidth <= limit + 1) return null;
+    let worst: { selector: string; right: number } | null = null;
+    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const right = box.right + window.scrollX;
+      if (right <= limit + 1) continue;
+      if (!worst || right > worst.right) {
+        const id = el.id ? `#${el.id}` : "";
+        const cls = el.className && typeof el.className === "string"
+          ? "." + el.className.trim().split(/\s+/).slice(0, 4).join(".")
+          : "";
+        worst = { selector: `${el.tagName.toLowerCase()}${id}${cls}`, right };
+      }
+    }
+    return { scrollWidth: document.documentElement.scrollWidth, limit, worst };
+  });
+  expect(
+    overflow,
+    overflow
+      ? `page scrolls sideways: scrollWidth ${overflow.scrollWidth} > ${overflow.limit}; widest is ${overflow.worst?.selector} reaching ${Math.round(overflow.worst?.right ?? 0)}px`
+      : "",
+  ).toBeNull();
 }
 
 /**
@@ -202,7 +227,9 @@ for (const width of [320, 360, 390, 412, 768]) {
       .evaluateAll((els, min) =>
         els
           .map((el) => ({ h: el.getBoundingClientRect().height, text: (el.textContent ?? "").trim().slice(0, 40) }))
-          .filter((x) => x.h > 0 && x.h < min),
+          // 11 * 4px computes to 43.99993896484375, so compare with a
+          // subpixel of slack rather than failing a target that is 44px
+          .filter((x) => x.h > 0 && x.h < min - 0.05),
       MIN_TOUCH);
     expect(short, `controls under ${MIN_TOUCH}px: ${JSON.stringify(short)}`).toEqual([]);
 
@@ -230,7 +257,6 @@ for (const width of [1024, 1280, 1440, 1920]) {
     const measured = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
       const style = getComputedStyle(grid);
       const gapX = parseFloat(style.columnGap) || 0;
-      const gapY = parseFloat(style.rowGap) || 0;
       const box = grid.getBoundingClientRect();
       const tiles = [...grid.children].map((li) => li.getBoundingClientRect());
 
@@ -239,20 +265,27 @@ for (const width of [1024, 1280, 1440, 1920]) {
       const cols = uniq(tiles.map((t) => t.left)).length;
       const rows = uniq(tiles.map((t) => t.top)).length;
 
-      const tileArea = tiles.reduce((sum, t) => sum + t.width * t.height, 0);
-      // Gap bands, minus their intersections, which are counted twice
-      const gapArea =
-        (cols - 1) * gapX * box.height +
-        (rows - 1) * gapY * box.width -
-        (cols - 1) * (rows - 1) * gapX * gapY;
+      // Probe the inside of every track intersection: a cell whose own corner
+      // is covered by no tile is a hole. Exact, and it names the empty cell,
+      // where summing gap bands only ever gives an area that is hard to read.
+      const colLefts = uniq(tiles.map((t) => t.left));
+      const rowTops = uniq(tiles.map((t) => t.top));
+      const holes: string[] = [];
+      for (let r = 0; r < rowTops.length; r++) {
+        for (let c = 0; c < colLefts.length; c++) {
+          const x = colLefts[c] + 4;
+          const y = rowTops[r] + 4;
+          const covered = tiles.some((t) => x >= t.left && x <= t.right && y >= t.top && y <= t.bottom);
+          if (!covered) holes.push(`row ${r + 1}, column ${c + 1}`);
+        }
+      }
 
       const lastBottom = Math.max(...tiles.map((t) => t.bottom));
       const lastRow = tiles.filter((t) => Math.abs(t.bottom - lastBottom) < 2);
       const lastRowWidth = lastRow.reduce((sum, t) => sum + t.width, 0) + (lastRow.length - 1) * gapX;
 
       return {
-        tiles: tiles.length, cols, rows,
-        tileArea, free: box.width * box.height - gapArea - tileArea,
+        tiles: tiles.length, cols, rows, holes,
         gridWidth: box.width, lastRowWidth, lastRowCount: lastRow.length,
       };
     });
@@ -261,12 +294,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
     expect(measured.cols, `columns at ${width}px`).toBe(3);
     expect(measured.rows, "five rows of three").toBe(5);
 
-    // A hole would leave unaccounted area; one tile's worth is far above this
-    const tolerance = measured.tileArea * 0.01;
-    expect(
-      Math.abs(measured.free),
-      `unfilled area ${Math.round(measured.free)}px² of ${Math.round(measured.tileArea)}px² — the grid has a hole`,
-    ).toBeLessThan(tolerance);
+    expect(measured.holes, `empty cells: ${measured.holes.join("; ")}`).toEqual([]);
 
     // And the last row reaches the full width, so nothing is stranded on it
     expect(

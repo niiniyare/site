@@ -48,7 +48,7 @@ export function ShiftCloseScreen() {
               ["Cashier B", "KSh 418,200", "KSh 418,200", "0", <Badge key="b" tone="good">Balanced</Badge>],
               ["Cashier C", "KSh 291,050", "KSh 291,250", <span key="d" className="text-ok">+200</span>, <Badge key="b" tone="info">Excess recorded</Badge>],
             ]} />
-          <p className="mt-auto pt-2 text-[10px] text-screen-muted">Mobile money: 64 payments imported · Card: 12 payments imported</p>
+          <p className="mt-auto pt-2 text-[10px] text-screen-muted max-md:text-[12px]">Mobile money: 64 payments imported · Card: 12 payments imported</p>
         </Panel>
         <Panel title="Checks before close" className="flex-1">
           {check("good", "Every nozzle has a closing reading")}
@@ -78,7 +78,7 @@ export function WetstockScreen() {
           columns={["Tank", "Opening", "Receipts", "Sales", "Expected", "Dip", "Variance", "Of sales"]}
           phone={{ keep: [0, 5, 6, 7], template: "1.4fr 1fr 1fr 1fr" }}
           rows={rows.map(([t, o, r, s, e, d, v, tone, pct]) => [t, o, r, s, e, d, v, <Badge key="b" tone={tone}>{pct}</Badge>])} />
-        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-bad"><TriangleAlert className="size-3" />T3 is outside tolerance: a reason is needed before the shift can close.</p>
+        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-bad max-md:text-[12px]"><TriangleAlert className="size-3" />T3 is outside tolerance: a reason is needed before the shift can close.</p>
       </Panel>
       <div className="flex min-h-0 flex-1 gap-3">
         <Panel title="Cumulative variance, T3, last 30 days" className="flex-[1.6]">
@@ -216,17 +216,17 @@ export function KitchenScreen() {
           <div key={t.table} className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-screen-line bg-screen-panel">
             <div className={cn("flex items-center justify-between px-3 py-2", badgeTone[tone[t.state]])}>
               <span className="text-[12px] font-bold">{t.table}</span>
-              <span className="text-[10px] font-bold">{t.state} · {t.age}</span>
+              <span className="text-[10px] font-bold max-md:text-[12px]">{t.state} · {t.age}</span>
             </div>
-            <ul className="flex-1 space-y-2 p-3 text-[11.5px]">
+            <ul className="flex-1 space-y-2 p-3 text-[11.5px] max-md:text-[13px]">
               {t.items.map(([item, note]) => (
                 <li key={item}>
                   <span className="font-semibold text-screen-ink">{item}</span>
-                  {note && <span className="block text-[10px] text-screen-muted">{note}</span>}
+                  {note && <span className="block text-[10px] text-screen-muted max-md:text-[12px]">{note}</span>}
                 </li>
               ))}
             </ul>
-            <div className="flex gap-1.5 border-t border-screen-line p-2 text-[10.5px] font-semibold">
+            <div className="flex gap-1.5 border-t border-screen-line p-2 text-[10.5px] font-semibold max-md:text-[12px]">
               <span className="flex-1 rounded-md bg-screen-chart py-1.5 text-center text-screen-on-chart">Bump</span>
               <span className="rounded-md border border-screen-line px-2 py-1.5">Hold</span>
             </div>
@@ -290,7 +290,7 @@ export function AuditScreen() {
               ["N3", "104,210", <span key="c"><s className="text-screen-muted">105,230</s> 105,320</span>, "1,110", <Badge key="b" tone="info">Corrected</Badge>],
               ["N4", "47,900", "48,650", "750", "Typed"],
             ]} />
-          <p className="mt-auto rounded-lg border border-screen-line bg-screen p-2 text-[10px]">This shift has one approved correction. Reports show the corrected figures.</p>
+          <p className="mt-auto rounded-lg border border-screen-line bg-screen p-2 text-[10px] max-md:text-[12px]">This shift has one approved correction. Reports show the corrected figures.</p>
         </Panel>
         <div className="flex w-72 shrink-0 flex-col rounded-xl border border-screen-line bg-screen-panel p-3.5">
           <p className="text-xs font-bold text-screen-ink">History · N3 closing reading</p>
@@ -332,20 +332,20 @@ export function TillOfflineScreen() {
         </div>
         <Panel focus title="Current sale" className="flex-1">
           {lines.map(([name, qty, amount]) => (
-            <p key={name} className="flex items-center gap-2 border-b border-screen-line py-1.5 text-[11px]">
+            <p key={name} className="flex items-center gap-2 border-b border-screen-line py-1.5 text-[11px] max-md:text-[13px]">
               <span className="min-w-0 flex-1 font-semibold text-screen-ink">{name}</span>
               <span>× {qty}</span>
               <span className="w-10 text-right font-bold text-screen-ink">{amount}</span>
             </p>
           ))}
-          <p className="mt-1 text-[10px] text-ok">Multi-buy applied: one bar soap free</p>
+          <p className="mt-1 text-[10px] text-ok max-md:text-[12px]">Multi-buy applied: one bar soap free</p>
           <p className="mt-auto flex items-center justify-between pt-2"><span className="text-xs font-semibold">Total</span><span className="text-xl font-semibold text-screen-ink">KSh 925</span></p>
-          <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+          <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-bold max-md:text-[12px]">
             <span className="rounded-lg border border-screen-chart bg-screen-panel py-2 text-center text-screen-ink">Cash</span>
             <span className="rounded-lg border border-screen-line py-2 text-center">Card</span>
             <span className="rounded-lg border border-screen-line py-2 text-center">Store credit</span>
           </div>
-          <p className="mt-2 rounded-lg bg-screen p-2 text-[10px]">Receipt printed. This sale will sync when the store is back online.</p>
+          <p className="mt-2 rounded-lg bg-screen p-2 text-[10px] max-md:text-[12px]">Receipt printed. This sale will sync when the store is back online.</p>
         </Panel>
       </div>
     </Shell>

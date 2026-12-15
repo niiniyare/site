@@ -87,7 +87,7 @@ export function Stat({ label, value, note, tone }: { label: string; value: strin
   return (
     <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
       <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold whitespace-nowrap text-screen-ink">{value}</p>
+      <p className="mt-0.5 text-lg font-semibold whitespace-nowrap text-screen-ink max-md:whitespace-normal">{value}</p>
       <p className={cn("text-[10px] max-md:text-[12px]", tone ? toneText[tone] : "text-screen-muted")}>{note}</p>
     </div>
   );
@@ -110,7 +110,7 @@ export const toneText: Record<Tone, string> = {
 };
 
 export function Badge({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap max-md:text-[12px]", badgeTone[tone], className)}>{children}</span>;
+  return <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap max-md:text-[12px] max-md:whitespace-normal", badgeTone[tone], className)}>{children}</span>;
 }
 
 /**

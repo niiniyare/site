@@ -130,7 +130,13 @@ export function ProductTour() {
             </div>
           </div>
 
-          <ol className="space-y-3">
+          {/*
+            Collapsing the steps made the list shorter than the viewport, which
+            left the sticky screen nothing to stay pinned over and no scroll
+            range for the steps to take their turn in. The list keeps a height
+            that guarantees both, with the steps spread through it.
+          */}
+          <ol className="flex min-h-[125vh] flex-col justify-between gap-6">
             {tourSteps.map((step) => {
               const Icon = step.icon;
               const on = step.id === active;
