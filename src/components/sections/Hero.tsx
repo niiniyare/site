@@ -48,7 +48,7 @@ export function Hero() {
           </div>
 
           <div className="mt-9 border-t border-line pt-5">
-            <p className="text-xs font-semibold tracking-[0.1em] text-muted uppercase" id="hero-switcher-label">I run a</p>
+            <p className="text-sm font-semibold text-muted" id="hero-switcher-label">I run a…</p>
             <div role="tablist" aria-labelledby="hero-switcher-label" onKeyDown={onKeyDown} className="mt-3 flex flex-wrap gap-2">
               {heroIndustries.map((industry, i) => {
                 const selected = i === active;
