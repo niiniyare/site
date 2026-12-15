@@ -82,7 +82,7 @@ export function SystemDiagram({ headingLevel = "h3" }: { headingLevel?: "h2" | "
       </div>
 
       {/* Phones and tablets: the same modules as a list */}
-      <ul className="grid gap-3 sm:grid-cols-2 lg:hidden">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:hidden">
         {modules.map((m) => (
           <li key={m.slug}>
             <Link href={moduleHref(m.slug)} className="flex h-full gap-3 rounded-card border border-line bg-surface p-4 transition hover:border-accent">
@@ -92,7 +92,7 @@ export function SystemDiagram({ headingLevel = "h3" }: { headingLevel?: "h2" | "
                   <Heading className="text-sm font-semibold text-ink">{m.name}</Heading>
                   <StatusChip status={statusOf(m.slug)} />
                 </span>
-                <span className="mt-1 block text-sm leading-6 text-body">{m.short}</span>
+                <span className="mt-1 block text-sm leading-6 text-body max-sm:hidden">{m.short}</span>
               </span>
             </Link>
           </li>
@@ -109,7 +109,7 @@ export function ConnectedSystem() {
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="system-title" eyebrow="One connected system" title="One core, with modules that stay in step."
           lead="Finance, inventory, reporting and the industry modules share one record, so a change in one shows up in the others without anyone retyping it." />
-        <div className="mt-12"><SystemDiagram /></div>
+        <div className="mt-8 lg:mt-12"><SystemDiagram /></div>
       </div>
     </section>
   );

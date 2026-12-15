@@ -11,7 +11,7 @@ export function Principles() {
         <SectionHeading id="principles-title" eyebrow="What guides the design" title="Accessible, practical, and built on data ownership."
           lead="From the counter to the group report." />
 
-        <ul className="mt-12 grid gap-5 sm:grid-cols-3">
+        <ul className="mt-8 grid gap-5 sm:grid-cols-3 lg:mt-12">
           {principles.map(({ icon: Icon, title, text }) => (
             <li key={title} className="rounded-card border border-line bg-surface p-6 shadow-card">
               <span className="grid size-11 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><Icon className="size-5" aria-hidden /></span>

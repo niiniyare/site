@@ -83,13 +83,13 @@ export function Integrations() {
           <p role="status" className="sr-only">{matching.length} integrations shown</p>
           <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {matching.map(({ name, icon: Icon, text, status }, i) => (
-              <li key={name} className={cn("animate-swap flex-col rounded-card border border-line bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift",
+              <li key={name} className={cn("animate-swap flex-col rounded-card border border-line bg-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift sm:p-6",
                 hiddenOnPhone(i) ? "hidden md:flex" : "flex")}>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid size-12 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><Icon className="size-5" aria-hidden /></span>
+                  <span className="grid size-10 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text sm:size-12"><Icon className="size-5" aria-hidden /></span>
                   <StatusChip status={status} className="mt-1" />
                 </div>
-                <h3 className="mt-5 text-[1.0625rem] font-semibold text-ink">{name}</h3>
+                <h3 className="mt-3.5 text-[1.0625rem] font-semibold text-ink sm:mt-5">{name}</h3>
                 <p className="mt-2 text-sm leading-6 text-body">{text}</p>
               </li>
             ))}
