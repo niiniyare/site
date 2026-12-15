@@ -131,7 +131,7 @@ export function Header() {
             {searchButton}
           </div>
           <Logo eager />
-          <SignInLink className="flex min-h-10 items-center gap-1.5 justify-self-end px-2 text-[0.8125rem] font-medium text-ink hover:text-accent-text">
+          <SignInLink className="flex min-h-11 items-center gap-1.5 justify-self-end px-2 text-[0.8125rem] font-medium text-ink hover:text-accent-text">
             <User className="size-4" aria-hidden />Sign in
           </SignInLink>
         </div>

@@ -38,7 +38,7 @@ export function MobileMenu() {
                   <ul>
                     {group.links.map(({ label, href, description, icon: Icon, status }) => (
                       <li key={label}>
-                        <NavAnchor href={href} className="flex items-center gap-3 rounded-md py-2.5 hover:bg-accent-soft">
+                        <NavAnchor href={href} className="flex min-h-11 items-center gap-3 rounded-md py-2.5 hover:bg-accent-soft">
                           {Icon && <Icon className="size-4 shrink-0 self-start mt-0.5 text-accent-text" aria-hidden />}
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
