@@ -6,6 +6,8 @@ next-env.d.ts
 *.tsbuildinfo
 /playwright-report/
 /test-results/
+# Screenshots qa/visual.spec.ts captures for review; CI uploads them as an artifact
+/qa-screenshots/
 
 # Owner design documents: internal, never published (repo is public)
 /docs/source/

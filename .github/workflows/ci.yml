@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "fix/**"]
   pull_request:
     branches: [main]
 
@@ -18,9 +18,15 @@ jobs:
           node-version: "20"
           cache: npm
 
+      # Also the clean-install check: npm ci installs from package-lock.json
+      # into an empty tree, then the build must succeed from it.
       - run: npm ci
 
       - run: npm run typecheck
+
+      # tsconfig.json excludes qa/, because Next does not compile it; without
+      # this step the QA suite's own code is checked by nothing.
+      - run: npm run typecheck:qa
 
       - run: npm run build
 
@@ -56,14 +62,28 @@ jobs:
           QA_BASE_URL: http://localhost:3000
         run: |
           node scripts/run.mjs start -p 3000 &
-          SERVER_PID=$!
+          echo $! > /tmp/server.pid
           for i in $(seq 1 30); do
             curl -sf http://localhost:3000/ > /dev/null && break
             sleep 1
           done
           node qa/crawl-links.mjs "$QA_BASE_URL"
           npx playwright test
-          kill "$SERVER_PID"
+
+      # Page weight and request counts, printed in the log so a change's effect
+      # on them is visible without downloading anything.
+      - name: Page weight at 390px and 1440px
+        if: ${{ !cancelled() }}
+        env:
+          QA_BASE_URL: http://localhost:3000
+        run: |
+          node qa/page-weight.mjs 390
+          echo
+          node qa/page-weight.mjs 1440
+
+      - name: Stop the server
+        if: ${{ always() }}
+        run: kill "$(cat /tmp/server.pid)" || true
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
@@ -72,3 +92,24 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+      - name: Upload test results (traces for failures)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # The screenshots qa/visual.spec.ts captures. This repository is developed
+      # on a host with no browser, so downloading and looking at these is the
+      # only way the pages are ever reviewed by eye.
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-screenshots
+          path: qa-screenshots/
+          retention-days: 14
+          if-no-files-found: warn

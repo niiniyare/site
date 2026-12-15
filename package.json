@@ -8,6 +8,7 @@
     "build": "node scripts/run.mjs build",
     "start": "node scripts/run.mjs start",
     "typecheck": "node scripts/run.mjs typecheck",
+    "typecheck:qa": "node scripts/run.mjs typecheck -p tsconfig.qa.json",
     "claims": "node scripts/claims-register.mjs",
     "audit:content": "node qa/content-audit.mjs"
   },
