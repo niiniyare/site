@@ -39,8 +39,8 @@ export function Hero() {
             One connected system for every part of the business.
           </h1>
           <p className="mt-5 max-w-xl text-[0.9375rem] leading-[1.65] text-body sm:text-[1.0625rem]">
-            Awo Systems connects operations, finance and decision-making, replacing fragmented
-            tools with one systematic way of running the business.
+            Awo Systems is designed to connect operations, finance and decision-making, replacing
+            fragmented tools with one systematic way of running the business.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <DemoLink className={buttonClass("brand", "lg")}>Book a demo</DemoLink>
