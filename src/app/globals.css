@@ -378,6 +378,20 @@
     max-height: none;
     overflow: visible;
   }
+  /*
+   * The crop is ordinary flow content now, so its intrinsic minimum width is
+   * whatever its widest table row needs. Left at `auto` that becomes the floor
+   * for every grid track and flex item it sits inside, which pushed the page
+   * sideways at 320px. The crop is allowed to shrink; its own columns are
+   * fractions and lay out fine narrower.
+   */
+  .screen.crop,
+  .screen.crop > div,
+  .screen.crop :has([data-focus]),
+  .screen.crop [data-focus],
+  .screen.crop [data-focus] [data-table-row] > [data-col] {
+    min-width: 0;
+  }
   /* The focus region's own tables keep only the columns that carry the point */
   .screen.crop [data-focus] [data-table-row] {
     grid-template-columns: var(--phone-cols, var(--cols));
