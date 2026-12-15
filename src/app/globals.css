@@ -328,6 +328,70 @@
   .screen.compact { --sw: 440; --sh: 500; }
 }
 
+/*
+ * Phones: show the screen's focus region instead of the whole canvas.
+ *
+ * At 390px the full 960px canvas scales to about 0.35, which renders the
+ * smallest text at roughly 3px — unreadable. Scaling a crop up does not fix
+ * it either, because the scale depends on the viewport and nothing guarantees
+ * a floor across 320 to 767px. So below `md` the crop drops the fixed-canvas
+ * machinery altogether: no aspect ratio, no transform, no container query.
+ * The focus region simply lays out as ordinary responsive HTML, where text
+ * renders at exactly the size it is authored at.
+ *
+ * Which parts to hide is derived from the markup rather than listed per
+ * screen: anything that neither is, nor contains, the element marked
+ * `data-focus` is dropped, which prunes the tree to the path leading to the
+ * focus region. Marking one element in a screen is therefore enough, and a
+ * screen that is restructured later cannot fall out of step with a hardcoded
+ * rectangle. `.crop` is only on the inline copy, never the one in the dialog,
+ * which always shows the whole screen.
+ */
+@media (max-width: 47.999rem) {
+  .screen.crop {
+    aspect-ratio: auto;
+    container-type: normal;
+    overflow: visible;
+  }
+  .screen.crop > div {
+    position: static;
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+  /* Flatten the layout on the path down to the focus region */
+  .screen.crop :has([data-focus]) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    padding: 0;
+    gap: 0;
+    background: none;
+    border: 0;
+  }
+  /* ...and drop everything off that path */
+  .screen.crop :has([data-focus]) > *:not([data-focus]):not(:has([data-focus])) {
+    display: none;
+  }
+  .screen.crop [data-focus] {
+    max-height: none;
+    overflow: visible;
+  }
+  /* The focus region's own tables keep only the columns that carry the point */
+  .screen.crop [data-focus] [data-table-row] {
+    grid-template-columns: var(--phone-cols, var(--cols));
+  }
+  .screen.crop [data-focus] [data-table-row] > [data-col]:not([data-keep]) {
+    display: none;
+  }
+}
+
+/* Tables take their column template from a property so the crop can swap it */
+[data-table-row] {
+  grid-template-columns: var(--cols);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

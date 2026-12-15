@@ -19,26 +19,26 @@ export function ForecourtScreen() {
   const totalLitres = pumps.reduce((sum, p) => sum + p.litres, 0);
   return (
     <Shell active="Forecourt" title="Forecourt" subtitle="Shift 2 · 14:00–22:00">
-      <div className="grid grid-cols-4 gap-3">
+      <div data-focus className="grid grid-cols-4 gap-3 max-md:grid-cols-2">
         <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
-          <p className="text-[11px] font-semibold text-screen-muted">Litres sold</p>
+          <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">Litres sold</p>
           <p className="mt-0.5 text-lg font-semibold text-screen-ink">{totalLitres.toLocaleString("en-KE")} L</p>
-          <p className="text-[10px] text-accent-text">This shift</p>
+          <p className="text-[10px] text-accent-text max-md:text-[12px]">This shift</p>
         </div>
         <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
-          <p className="text-[11px] font-semibold text-screen-muted">Pump sales</p>
+          <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">Pump sales</p>
           <p className="mt-0.5 text-lg font-semibold text-screen-ink">KSh 544,000</p>
-          <p className="text-[10px] text-accent-text">4 pumps active</p>
+          <p className="text-[10px] text-accent-text max-md:text-[12px]">4 pumps active</p>
         </div>
         <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
-          <p className="text-[11px] font-semibold text-screen-muted">Tanks needing attention</p>
+          <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">Tanks needing attention</p>
           <p className="mt-0.5 text-lg font-semibold text-screen-ink">1</p>
-          <p className="text-[10px] text-warn">Variance over 3%</p>
+          <p className="text-[10px] text-warn max-md:text-[12px]">Variance over 3%</p>
         </div>
         <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
-          <p className="text-[11px] font-semibold text-screen-muted">Shift status</p>
+          <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">Shift status</p>
           <p className="mt-0.5 text-lg font-semibold text-screen-ink">Open</p>
-          <p className="text-[10px] text-screen-muted">Close not yet run</p>
+          <p className="text-[10px] text-screen-muted max-md:text-[12px]">Close not yet run</p>
         </div>
       </div>
 

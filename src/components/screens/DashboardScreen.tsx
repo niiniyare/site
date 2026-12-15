@@ -33,15 +33,15 @@ export function DashboardScreen() {
           <p className="text-[15px] font-semibold text-screen-ink">Good afternoon</p>
           <p className="text-[9.5px]">Sample branch &middot; today&apos;s figures</p>
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div data-focus className="grid grid-cols-4 gap-2 max-md:grid-cols-2">
           {cards.map(([label, value, note, path], i) => (
             <div key={label} className={cn("rounded-lg border p-2.5", i === 0 ? "border-screen-hero bg-screen-hero text-screen-hero-text" : "border-screen-line bg-screen-panel")}>
-              <p className="text-[9.5px]">{label}</p>
+              <p className="text-[9.5px] max-md:text-[12px]">{label}</p>
               <div className="mt-1.5 flex items-center justify-between gap-1">
-                <p className={cn("text-[15px] font-semibold whitespace-nowrap", i === 0 ? "text-screen-hero-text" : "text-screen-ink")}>{value}</p>
+                <p className={cn("text-[15px] font-semibold whitespace-nowrap max-md:text-[17px]", i === 0 ? "text-screen-hero-text" : "text-screen-ink")}>{value}</p>
                 <svg viewBox="0 0 58 26" className="h-5 w-12 shrink-0"><path d={path} fill="none" stroke={i === 0 ? "var(--screen-chart-2)" : "var(--screen-chart)"} strokeWidth="1.5" /></svg>
               </div>
-              <p className={cn("mt-1.5 text-[8.5px]", i === 0 ? "text-screen-hero-text" : "text-ok")}>{note}</p>
+              <p className={cn("mt-1.5 text-[8.5px] max-md:text-[12px]", i === 0 ? "text-screen-hero-text" : "text-ok")}>{note}</p>
             </div>
           ))}
         </div>

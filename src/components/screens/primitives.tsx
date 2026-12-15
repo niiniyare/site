@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   BarChart3, Boxes, ChefHat, FileText, Fuel, History, Inbox, LayoutDashboard, Network,
   ShoppingCart, Users, Wallet,
@@ -66,11 +66,16 @@ export function Shell({ active, title, subtitle, children, compact, actions }: {
   );
 }
 
-export function Panel({ title, className, children, aside }: { title: string; className?: string; children: ReactNode; aside?: ReactNode }) {
+export function Panel({ title, className, children, aside, focus }: {
+  title: string; className?: string; children: ReactNode; aside?: ReactNode;
+  /** Marks this panel as the screen's focus region: the part phones show. See `.screen.focusable` in globals.css. */
+  focus?: boolean;
+}) {
   return (
-    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-xl border border-screen-line bg-screen-panel p-3.5", className)}>
+    <div {...(focus && { "data-focus": "" })}
+      className={cn("flex min-h-0 flex-col overflow-hidden rounded-xl border border-screen-line bg-screen-panel p-3.5", className)}>
       <div className="mb-2.5 flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-screen-ink">{title}</p>
+        <p className="text-xs font-bold text-screen-ink max-md:text-[15px]">{title}</p>
         {aside}
       </div>
       {children}
@@ -81,9 +86,9 @@ export function Panel({ title, className, children, aside }: { title: string; cl
 export function Stat({ label, value, note, tone }: { label: string; value: string; note: string; tone?: Tone }) {
   return (
     <div className="rounded-xl border border-screen-line bg-screen-panel p-3">
-      <p className="text-[11px] font-semibold text-screen-muted">{label}</p>
+      <p className="text-[11px] font-semibold text-screen-muted max-md:text-[12px]">{label}</p>
       <p className="mt-0.5 text-lg font-semibold whitespace-nowrap text-screen-ink">{value}</p>
-      <p className={cn("text-[10px]", tone ? toneText[tone] : "text-screen-muted")}>{note}</p>
+      <p className={cn("text-[10px] max-md:text-[12px]", tone ? toneText[tone] : "text-screen-muted")}>{note}</p>
     </div>
   );
 }
@@ -105,24 +110,42 @@ export const toneText: Record<Tone, string> = {
 };
 
 export function Badge({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap", badgeTone[tone], className)}>{children}</span>;
+  return <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap max-md:text-[12px]", badgeTone[tone], className)}>{children}</span>;
 }
 
-/** A simple table: fixed column template, header row, then rows. */
-export function Table({ columns, template, rows, className }: {
+/**
+ * A simple table: fixed column template, header row, then rows.
+ *
+ * `phone` is used when the table is a screen's focus region. A seven-column
+ * table cannot be read on a 390px phone however it is scaled, so the crop
+ * keeps the few columns that carry the point and drops the rest. The column
+ * template lives in a custom property rather than an inline
+ * `grid-template-columns`, because a media query cannot override an inline
+ * style — see `.screen.crop` in globals.css.
+ */
+export function Table({ columns, template, rows, className, phone }: {
   columns: string[];
   template: string;
   rows: ReactNode[][];
   className?: string;
+  /** Column indices to keep in the phone crop, with the template for just those columns. */
+  phone?: { keep: number[]; template: string };
 }) {
+  const vars = { "--cols": template, ...(phone && { "--phone-cols": phone.template }) } as CSSProperties;
+  const keep = (j: number) => !phone || phone.keep.includes(j);
   return (
-    <div className={cn("text-[11px]", className)}>
-      <div className="grid gap-x-3 border-b border-screen-line pb-1.5 text-[9.5px] font-bold text-screen-muted uppercase" style={{ gridTemplateColumns: template }}>
-        {columns.map((c) => <span key={c}>{c}</span>)}
+    <div className={cn("text-[11px] max-md:text-[13px]", className)}>
+      <div data-table-row style={vars}
+        className="grid gap-x-3 border-b border-screen-line pb-1.5 text-[9.5px] font-bold text-screen-muted uppercase max-md:text-[11px]">
+        {columns.map((c, j) => <span key={c} data-col {...(keep(j) && { "data-keep": "" })}>{c}</span>)}
       </div>
       {rows.map((cells, i) => (
-        <div key={i} className="grid items-center gap-x-3 border-b border-screen-line py-[6px] last:border-0" style={{ gridTemplateColumns: template }}>
-          {cells.map((cell, j) => <span key={j} className={cn("min-w-0", j === 0 && "font-semibold text-screen-ink")}>{cell}</span>)}
+        <div key={i} data-table-row style={vars}
+          className="grid items-center gap-x-3 border-b border-screen-line py-[6px] last:border-0 max-md:py-[7px]">
+          {cells.map((cell, j) => (
+            <span key={j} data-col {...(keep(j) && { "data-keep": "" })}
+              className={cn("min-w-0", j === 0 && "font-semibold text-screen-ink")}>{cell}</span>
+          ))}
         </div>
       ))}
     </div>

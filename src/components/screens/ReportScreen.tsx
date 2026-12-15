@@ -65,16 +65,16 @@ export function ReportScreen({ spec }: { spec: ReportSpec }) {
           )}
         </div>
       )}
-      <Panel title={table.title} className="flex-1">
-        <div className="grid grid-cols-[1.6fr_1fr_auto] gap-x-3 border-b border-screen-line pb-1.5 text-[10px] font-bold text-screen-muted uppercase">
+      <Panel focus title={table.title} className="flex-1">
+        <div className="grid grid-cols-[1.6fr_1fr_auto] gap-x-3 border-b border-screen-line pb-1.5 text-[10px] font-bold text-screen-muted uppercase max-md:text-[11px]">
           {table.columns.map((c, i) => <span key={c} className={cn(i === 2 && "w-20 text-right")}>{c}</span>)}
         </div>
         {table.rows.map(({ cells: [a, b, c], tone }, i) => (
-          <div key={a} className={cn("grid grid-cols-[1.6fr_1fr_auto] items-center gap-x-3 border-b border-screen-line py-[7px] text-xs", (chart || split) && i > 2 && "hidden")}>
+          <div key={a} className={cn("grid grid-cols-[1.6fr_1fr_auto] items-center gap-x-3 border-b border-screen-line py-[7px] text-xs max-md:text-[13px]", (chart || split) && i > 2 && "hidden max-md:grid")}>
             <span className="truncate font-semibold text-screen-ink">{a}</span>
             <span>{b}</span>
             <span className="w-20 text-right">
-              <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", badgeTone[tone])}>{c}</span>
+              <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold max-md:text-[12px]", badgeTone[tone])}>{c}</span>
             </span>
           </div>
         ))}

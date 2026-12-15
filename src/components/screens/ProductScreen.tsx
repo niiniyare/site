@@ -9,6 +9,7 @@ import {
 } from "./ModuleScreens";
 import { PosScreen } from "./PosScreen";
 import { ReportScreen } from "./ReportScreen";
+import { ScreenDialog } from "./ScreenDialog";
 
 const pictures = {
   dashboard: { title: "Business dashboard", render: () => <DashboardScreen /> },
@@ -36,28 +37,53 @@ export const screenTitle = (id: ScreenId) => (id === "pos" ? "Point of sale demo
 /**
  * A scalable product screen in a flat window frame, always captioned
  * "Sample data". The counter demo is interactive; the rest are pictures.
+ *
+ * Below `md` the inline copy is cropped to the screen's focus region (the
+ * element each screen marks with `data-focus`), because the whole canvas
+ * scaled down to phone width renders its smallest text at about 3px. The
+ * crop is laid out as ordinary HTML at its authored text sizes — see
+ * `.screen.crop` in globals.css — and the whole screen stays one tap away in
+ * a dialog. Tablet and desktop are unchanged.
  */
 export function ProductScreen({ id, className }: { id: ScreenId; className?: string }) {
   const frame = cn("overflow-hidden rounded-xl border border-line bg-screen", className);
+  const title = screenTitle(id);
   const caption = (
     <p className="flex items-center justify-between gap-2 border-t border-line bg-surface px-3 py-1.5 text-[0.6875rem] font-semibold text-muted">
-      <span>{screenTitle(id)}</span>
+      <span>{title}</span>
       <span data-sample className="rounded-full bg-surface-2 px-2 py-0.5 text-ink">Sample data</span>
     </p>
   );
+
   if (id === "pos")
     return (
       <figure className={frame} role="group" aria-label="Interactive point of sale demo with sample data">
-        <div className="screen compact"><div><PosScreen /></div></div>
+        {/* Cropped like the rest, so the buttons render at their real size
+            rather than scaled down. No dialog: the till is live, and a second
+            copy of it would keep its own separate cart. */}
+        <div className="screen compact crop"><div><PosScreen /></div></div>
         {caption}
       </figure>
     );
+
+  const picture = pictures[id];
+  const label = `${picture.title} screen with sample data`;
   return (
     <figure className={frame}>
-      <div className="screen" role="img" aria-label={`${pictures[id].title} screen with sample data`}>
-        <div aria-hidden>{pictures[id].render()}</div>
+      <div className="screen crop" role="img" aria-label={label}>
+        <div aria-hidden>{picture.render()}</div>
       </div>
       {caption}
+      <ScreenDialog title={title}>
+        {/* The caption is repeated inside the dialog: it is a separate view of
+            the same sample data and must say so on its own. */}
+        <figure className="overflow-hidden rounded-xl border border-line bg-screen">
+          <div className="screen" role="img" aria-label={label}>
+            <div aria-hidden>{picture.render()}</div>
+          </div>
+          {caption}
+        </figure>
+      </ScreenDialog>
     </figure>
   );
 }

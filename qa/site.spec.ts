@@ -212,6 +212,207 @@ for (const width of [320, 360, 390, 412, 768]) {
   });
 }
 
+// --- Industries bento grid: fills its rows, no orphan tile ---
+/*
+ * Ten industries in a plain three-column grid left Healthcare alone on a row
+ * of its own. The bento has to tile exactly instead: a 2x2 hero, two tiles two
+ * columns wide and seven single cells is 15 cells, five full rows of three.
+ *
+ * Checked by area rather than by eye: if the tiles' combined area equals the
+ * grid's area minus its gaps, there is no hole anywhere in the layout — which
+ * a last-row-only check would miss.
+ */
+for (const width of [1024, 1280, 1440, 1920]) {
+  test(`industries bento @ ${width}px: every row filled, no orphan tile`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1200 });
+    await page.goto(BASE + "/#industries");
+
+    const measured = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
+      const style = getComputedStyle(grid);
+      const gapX = parseFloat(style.columnGap) || 0;
+      const gapY = parseFloat(style.rowGap) || 0;
+      const box = grid.getBoundingClientRect();
+      const tiles = [...grid.children].map((li) => li.getBoundingClientRect());
+
+      // Column and row starts: every track begins at some tile's edge
+      const uniq = (xs: number[]) => [...new Set(xs.map((v) => Math.round(v)))].sort((a, b) => a - b);
+      const cols = uniq(tiles.map((t) => t.left)).length;
+      const rows = uniq(tiles.map((t) => t.top)).length;
+
+      const tileArea = tiles.reduce((sum, t) => sum + t.width * t.height, 0);
+      // Gap bands, minus their intersections, which are counted twice
+      const gapArea =
+        (cols - 1) * gapX * box.height +
+        (rows - 1) * gapY * box.width -
+        (cols - 1) * (rows - 1) * gapX * gapY;
+
+      const lastBottom = Math.max(...tiles.map((t) => t.bottom));
+      const lastRow = tiles.filter((t) => Math.abs(t.bottom - lastBottom) < 2);
+      const lastRowWidth = lastRow.reduce((sum, t) => sum + t.width, 0) + (lastRow.length - 1) * gapX;
+
+      return {
+        tiles: tiles.length, cols, rows,
+        tileArea, free: box.width * box.height - gapArea - tileArea,
+        gridWidth: box.width, lastRowWidth, lastRowCount: lastRow.length,
+      };
+    });
+
+    expect(measured.tiles, "all ten industries rendered").toBe(10);
+    expect(measured.cols, `columns at ${width}px`).toBe(3);
+    expect(measured.rows, "five rows of three").toBe(5);
+
+    // A hole would leave unaccounted area; one tile's worth is far above this
+    const tolerance = measured.tileArea * 0.01;
+    expect(
+      Math.abs(measured.free),
+      `unfilled area ${Math.round(measured.free)}px² of ${Math.round(measured.tileArea)}px² — the grid has a hole`,
+    ).toBeLessThan(tolerance);
+
+    // And the last row reaches the full width, so nothing is stranded on it
+    expect(
+      Math.abs(measured.lastRowWidth - measured.gridWidth),
+      `last row holds ${measured.lastRowCount} tile(s) spanning ${Math.round(measured.lastRowWidth)}px of ${Math.round(measured.gridWidth)}px`,
+    ).toBeLessThan(2);
+  });
+}
+
+// Tablet and phone drop the bento spans, so the same ten tiles must still fill
+for (const [width, cols] of [[768, 2], [390, 1]] as const) {
+  test(`industries grid @ ${width}px: ${cols} column(s), no orphan`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1200 });
+    await page.goto(BASE + "/#industries");
+    const m = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
+      const tiles = [...grid.children].map((li) => li.getBoundingClientRect());
+      const uniq = (xs: number[]) => [...new Set(xs.map((v) => Math.round(v)))];
+      return { tiles: tiles.length, cols: uniq(tiles.map((t) => t.left)).length,
+               widths: uniq(tiles.map((t) => Math.round(t.width))).length };
+    });
+    expect(m.tiles).toBe(10);
+    expect(m.cols, `columns at ${width}px`).toBe(cols);
+    // Every tile the same width here, so ten tiles fill the rows exactly
+    expect(m.widths, "all tiles the same width below lg").toBe(1);
+  });
+}
+
+// --- Product screens on phones: readable crop, full screen in a dialog ---
+/*
+ * The screens are drawn on a fixed 960x600 canvas and scaled to fit. At 390px
+ * that scale is about 0.35, which rendered the smallest text at roughly 3px.
+ * Below `md` each screen now shows only its focus region, laid out as ordinary
+ * HTML at its authored sizes, with the whole screen a tap away in a dialog.
+ *
+ * This measures what the browser actually renders — computed font size times
+ * every transform scale on the way up — so a screen that regains a transform,
+ * or gains a text size below the floor, fails here.
+ */
+const MIN_SCREEN_TEXT = 11;
+
+/** Smallest rendered text inside an element, accounting for ancestor scaling. */
+const smallestRenderedText = (el: Element) => {
+  const scaleOf = (node: Element) => {
+    let scale = 1;
+    for (let n: Element | null = node; n; n = n.parentElement) {
+      const m = new DOMMatrixReadOnly(getComputedStyle(n).transform);
+      if (m.a && m.a !== 1) scale *= m.a;
+    }
+    return scale;
+  };
+  const scale = scaleOf(el);
+  let smallest = Infinity;
+  let worst = "";
+  for (const node of [el, ...el.querySelectorAll("*")]) {
+    // Only elements that actually paint text of their own
+    const text = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent?.trim());
+    if (!text) continue;
+    const box = node.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    const size = parseFloat(getComputedStyle(node).fontSize) * scale;
+    if (size < smallest) {
+      smallest = size;
+      worst = (node.textContent ?? "").trim().slice(0, 40);
+    }
+  }
+  return { smallest, worst, scale };
+};
+
+const SCREEN_ROUTES = ["/", ...MODULE_SLUGS.map((s) => `/platform/${s}`)];
+
+for (const route of SCREEN_ROUTES) {
+  test(`${route} @ 390px: every product screen's focus region is readable`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(BASE + route, { waitUntil: "networkidle" });
+
+    const results = await page.locator("figure .screen.crop [data-focus]").evaluateAll(
+      (els, probe) => els.map((el) => new Function("el", `return (${probe})(el)`)(el)),
+      smallestRenderedText.toString(),
+    );
+
+    expect(results.length, `${route}: no cropped screens found`).toBeGreaterThan(0);
+    for (const r of results) {
+      expect(
+        r.smallest,
+        `${route}: smallest rendered text is ${r.smallest.toFixed(1)}px (scale ${r.scale.toFixed(2)}) on "${r.worst}"`,
+      ).toBeGreaterThanOrEqual(MIN_SCREEN_TEXT);
+    }
+
+    // And the crop must not push the page sideways
+    await assertNoOverflow(page);
+  });
+}
+
+test("product screen dialog @ 390px: opens, traps focus, Escape closes and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + "/platform/forecourt-management", { waitUntil: "networkidle" });
+
+  const opener = page.getByRole("button", { name: /Tap to see the full screen/i }).first();
+  await expect(opener).toBeVisible();
+  await opener.click();
+
+  const dialog = page.locator("dialog[open]").first();
+  await expect(dialog).toBeVisible();
+  // showModal(), not the open attribute: only the modal form makes the rest inert
+  expect(await dialog.evaluate((d: HTMLDialogElement) => d.matches(":modal"))).toBe(true);
+
+  // The caption travels with it: the dialog is its own view of the same sample data
+  await expect(dialog.locator("[data-sample]")).toHaveText(/Sample data/);
+
+  // Focus is inside the dialog, and Tab keeps it there
+  expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
+  expect(
+    await dialog.evaluate((d) => d.contains(document.activeElement)),
+    "focus left the dialog while tabbing",
+  ).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+// --- Home page length ---
+/*
+ * The home page ran to about 25,800px at 390px and 15,600px at 1440px, which
+ * is far more than anyone scrolls. The budget is checked here so it cannot
+ * creep back up; the measured height is logged either way.
+ */
+for (const [width, budget] of [[390, 17_000], [1440, 13_500]] as const) {
+  test(`home page height @ ${width}px is under ${budget}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    // Lazy content below the fold has to be laid out before measuring
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 2000) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+      window.scrollTo(0, 0);
+    });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    console.log(`home @ ${width}px: ${height}px (budget ${budget}px)`);
+    expect(height, `home page is ${height}px at ${width}px`).toBeLessThan(budget);
+  });
+}
+
 // --- axe-core on every route, default viewport ---
 for (const route of ROUTES) {
   test(`${route}: axe-core has zero violations`, async ({ page }) => {
