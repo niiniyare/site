@@ -14,13 +14,13 @@ export const heroIndustries: { id: string; label: string; screen: ScreenId; valu
 export const philosophyPromises = [
   { title: "Less effort", text: "Sophisticated business management without complicated systems or excessive administration." },
   { title: "More clarity", text: "Reliable, consistent financial data gives decision-makers the complete context they need." },
-  { title: "Your data, your control", text: "The business keeps control of its own data, with access governed by roles, not guesswork." },
+  { title: "Your data, your control", text: "Designed so that the business keeps control of its own data, with access governed by roles, not guesswork." },
 ];
 
 export const principles: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ScanBarcode, title: "Accessible technology", text: "Built around the people who use it, not around the technology itself." },
   { icon: FileText, title: "Practical administration", text: "Everyday tasks stay short enough to learn on the job, not in a manual." },
-  { icon: Lock, title: "Data ownership", text: "The business keeps control of its own data, under roles it sets." },
+  { icon: Lock, title: "Data ownership", text: "Designed so that the business keeps control of its own data, under roles it sets." },
 ];
 
 /** Sample org structure. All names and counts are illustrative. */

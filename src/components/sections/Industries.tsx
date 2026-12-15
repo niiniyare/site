@@ -9,7 +9,7 @@ export function Industries() {
       <Backdrop tone="plain" />
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="industries-title" eyebrow="Built for different operations" title="One platform, shaped to the way each industry works."
-          lead="Awo connects the records that matter most for the business, whatever it sells, makes, moves or delivers." />
+          lead="Awo is designed to connect the records that matter most for the business, whatever it sells, makes, moves or delivers." />
 
         <div className="mt-12">
           <IndustryGrid withDepthPreview />

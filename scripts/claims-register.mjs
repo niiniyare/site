@@ -6,12 +6,58 @@
  *
  *   npm run claims
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createJiti } from "jiti";
 
 const jiti = createJiti(import.meta.url, { alias: { "@": new URL("../src", import.meta.url).pathname } });
 const { modules, statusOf, capabilityStatus } = await jiti.import("../src/content/modules.ts");
 const { industries } = await jiti.import("../src/content/industries.ts");
+const home = await jiti.import("../src/content/home.ts");
+const { questions } = await jiti.import("../src/content/faq.ts");
+const { site } = await jiti.import("../src/config/site.ts");
+
+const srcPath = (rel) => new URL(`../${rel}`, import.meta.url).pathname;
+const sourceCache = new Map();
+const sourceLines = (rel) => {
+  if (!sourceCache.has(rel)) sourceCache.set(rel, readFileSync(srcPath(rel), "utf8").split("\n"));
+  return sourceCache.get(rel);
+};
+
+/**
+ * Where a piece of copy actually lives, so a claim can be found and edited.
+ * Matched on a distinctive fragment rather than the whole string, because JSX
+ * prose is re-wrapped across lines in the source.
+ */
+function lineOf(rel, text) {
+  const full = String(text).replace(/\s+/g, " ").trim();
+  if (!full) return "?";
+  const lines = sourceLines(rel).map((l) => l.replace(/\s+/g, " "));
+  // Longest fragment first: two entries can share an opening clause ("The
+  // business keeps control of its own data, ..."), and a short needle would
+  // report both at whichever line comes first.
+  for (const n of [full.length, 160, 120, 80, 40]) {
+    const needle = full.slice(0, n);
+    if (!needle) continue;
+    const hits = lines.flatMap((l, i) => (l.includes(needle) ? [i + 1] : []));
+    if (hits.length) return hits[0];
+  }
+  // JSX re-wraps prose across lines, so no single line holds much of it
+  const short = full.split(" ").slice(0, 4).join(" ");
+  const j = lines.findIndex((l) => l.includes(short));
+  return j === -1 ? "?" : j + 1;
+}
+
+/** Hedged as design intent, or carrying a status, rather than asserting behaviour. */
+const HEDGE = /\b(designed|design|built so that|intended|is planned|planned|in development|by design|should|would|can be|sample)\b/i;
+/** A sentence that asserts the product does something, now. */
+const ASSERTS = /\b(connects|updates|reconciles|posts|keeps|tracks|matches|syncs|calculates|prevents|ensures|handles|manages|stores|imports|detects|flags|blocks|locks|generates|runs|sends|shows|gives|applies|removes|becomes?)\b/i;
+
+function verdict(text) {
+  const t = String(text);
+  if (!ASSERTS.test(t)) return ["Not a behaviour claim", "no"];
+  if (HEDGE.test(t)) return ["Hedged as design intent", "no"];
+  return ["**Asserts behaviour**", "**yes**"];
+}
 
 const esc = (s) => String(s).replace(/\|/g, "\\|");
 const out = [];
@@ -50,6 +96,88 @@ for (const m of modules) {
   for (const f of m.faq) line(`| FAQ: ${esc(f.q)} ${esc(f.a)} | ${statusOf(m.slug)} | ${esc(m.source)} |`);
   line();
 }
+
+/*
+ * Public copy outside modules.ts: the site description, the home page, the
+ * about page and the site-wide FAQ. These are not traced to a design document
+ * the way module capabilities are, so each is listed with its wording, where
+ * it lives, and whether it asserts product behaviour that the owner still has
+ * to confirm. Module pages carry a visible status chip beside their claims;
+ * most of the copy below does not, so it has to carry its own hedge.
+ */
+line("## Public copy outside the modules");
+line();
+line("The site description, home page, about page and site-wide FAQ. Unlike module capabilities, these are not traced to a numbered source section, so the last column says whether the owner still needs to confirm the claim. \"Asserts behaviour\" means the sentence says the product does something today, with no hedge and no status chip beside it.");
+line();
+line("| Where | Claim | Reading | Owner must confirm |");
+line("|---|---|---|---|");
+
+const copyRow = (where, text) => {
+  const [reading, confirm] = verdict(text);
+  line(`| ${esc(where)} | ${esc(text)} | ${reading} | ${confirm} |`);
+};
+
+// The one description behind every page's meta, Open Graph, Twitter card and
+// Organization JSON-LD, so it travels without any status chip at all.
+copyRow(`src/config/site.ts:${lineOf("src/config/site.ts", site.description)} (meta, OG, Twitter, JSON-LD)`, site.description);
+copyRow(`src/config/site.ts:${lineOf("src/config/site.ts", site.tagline)} (tagline)`, site.tagline);
+
+for (const h of home.heroIndustries)
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", h.value)} (hero, ${h.label})`, h.value);
+for (const p of home.philosophyPromises)
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", p.text)} (promise, ${p.title})`, p.text);
+for (const p of home.principles)
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", p.text)} (principle, ${p.title})`, p.text);
+for (const o of home.outcomes)
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", o.after)} (what changes)`, o.after);
+for (const t of home.tourSteps) {
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", t.text)} (tour, ${t.label})`, t.text);
+  for (const pt of t.points)
+    copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", pt)} (tour point, ${t.label})`, pt);
+}
+for (const pl of home.plans) {
+  copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", pl.text)} (plan, ${pl.name})`, pl.text);
+  for (const f of pl.features)
+    copyRow(`src/content/home.ts:${lineOf("src/content/home.ts", f)} (plan feature, ${pl.name})`, f);
+}
+for (const q of questions)
+  copyRow(`src/content/faq.ts:${lineOf("src/content/faq.ts", q.a)} (FAQ, ${q.topic})`, q.a);
+
+/*
+ * Prose written straight into JSX rather than a content file. Pulled from the
+ * source so the register cannot drift from what the page actually says: a
+ * sentence is a run of text between tags, ignoring expressions and attributes.
+ */
+const JSX_PROSE_FILES = [
+  "src/app/about/page.tsx",
+  "src/app/platform/page.tsx",
+  "src/components/sections/Hero.tsx",
+  "src/components/sections/Industries.tsx",
+  "src/components/sections/Integrations.tsx",
+  "src/components/sections/Pricing.tsx",
+  "src/components/sections/Outcomes.tsx",
+  "src/components/layout/Footer.tsx",
+];
+
+for (const rel of JSX_PROSE_FILES) {
+  const raw = readFileSync(srcPath(rel), "utf8");
+  const seen = new Set();
+  for (const m of raw.matchAll(/>([^<>{}]{40,})</g)) {
+    const text = m[1].replace(/\s+/g, " ").trim();
+    // Keep sentences, not class strings or single words
+    if (!/[a-z]/.test(text) || !/[.!?]/.test(text) || seen.has(text)) continue;
+    seen.add(text);
+    copyRow(`${rel}:${lineOf(rel, text)}`, text);
+  }
+  // lead="..." and summary="..." props carry section copy too
+  for (const m of raw.matchAll(/\b(?:lead|summary|subtitle|note)="([^"]{40,})"/g)) {
+    const text = m[1].replace(/\s+/g, " ").trim();
+    if (seen.has(text)) continue;
+    seen.add(text);
+    copyRow(`${rel}:${lineOf(rel, text)} (section lead)`, text);
+  }
+}
+line();
 
 line("## Industries");
 line();

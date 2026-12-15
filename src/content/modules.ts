@@ -994,7 +994,7 @@ const list: Module[] = [
       },
       {
         q: "What does one connected system mean in practice?",
-        a: "A sale at the counter updates stock, posts to the accounts and appears in reports from the same record. Nobody copies it from one tool to another, so the figures cannot drift apart.",
+        a: "It is designed so that a sale at the counter updates stock, posts to the accounts and appears in reports from the same record. Nobody copies it from one tool to another, so the figures cannot drift apart.",
       },
     ],
   },

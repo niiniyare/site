@@ -25,8 +25,8 @@ export default function AboutPage() {
           <h1 className={cn(headingClass, "mt-3")}>A business technology company, focused on order.</h1>
           <p className="mt-5 text-base leading-7 text-body sm:text-[1.0625rem]">
             {site.name} is a business technology company focused on bringing order, clarity and
-            simplicity to the way businesses operate. We build integrated enterprise software that
-            connects operations, finance and decision-making in one unified system.
+            simplicity to the way businesses operate. We build integrated enterprise software
+            designed to connect operations, finance and decision-making in one unified system.
           </p>
         </div>
 
@@ -52,11 +52,11 @@ export default function AboutPage() {
         <div className="mx-auto mt-16 max-w-3xl">
           <h2 className="text-2xl font-semibold text-ink">A different way to run business.</h2>
           <p className="mt-4 leading-7 text-body">
-            Awo brings the many moving parts of business into one connected platform by uniting
-            enterprise resource planning with industry-specific solutions. Powerful business
-            technology should be accessible, practical and built around the people who use it.
-            Awo connects operational activity with reliable financial information while the
-            business keeps control of its data.
+            Awo is designed to bring the many moving parts of business into one connected
+            platform, uniting enterprise resource planning with industry-specific solutions.
+            Powerful business technology should be accessible, practical and built around the
+            people who use it. The design connects operational activity with reliable financial
+            information while the business keeps control of its data.
           </p>
           <ul className="mt-6 space-y-4">
             {principles.map(({ icon: Icon, title, text }) => (
