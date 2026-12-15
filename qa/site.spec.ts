@@ -88,6 +88,130 @@ for (const route of ROUTES) {
   }
 }
 
+// --- Side gutter: content must never touch the screen edge ---
+/*
+ * The overflow test above cannot see a *missing* gutter: it only catches an
+ * element wider than the viewport. `container` used to reset its padding to
+ * zero at the xl breakpoint, and because `max-w-7xl` is exactly 80rem the
+ * gutter vanished completely at a 1280px viewport — the logo, h1, cards and
+ * buttons sat at x=0. These tests measure the gutter itself, at and either
+ * side of that breakpoint.
+ */
+const GUTTER_WIDTHS = [1024, 1279, 1280, 1281, 1366, 1440, 1920];
+const MIN_GUTTER = 16;
+
+/**
+ * Routes whose <h1> sits on the container's own left inner edge, so it must
+ * line up with the header. The rest centre or narrow their heading by design
+ * (SimplePage is centred; /about, /industries and /contact centre a reading
+ * column; /faq narrows to max-w-4xl), so their h1 is legitimately inset
+ * further. Every route is still checked for the minimum gutter and for the
+ * header and footer agreeing on one gutter scale.
+ */
+const EDGE_H1_ROUTES = new Set(["/", "/platform", ...MODULE_SLUGS.map((s) => `/platform/${s}`)]);
+
+/** Left edge of the padding box, i.e. where the content inside actually starts. */
+const gutterProbe = () => {
+  const shown = (el: Element) => !!(el as HTMLElement).offsetParent;
+  const innerLeft = (el: Element | undefined | null) => {
+    if (!el) return null;
+    return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft);
+  };
+  const header = [...document.querySelectorAll("header [data-header-inner]")].find(shown);
+  const logo = [...document.querySelectorAll('header a[aria-label="Awo Systems home"]')].find(shown);
+  const h1 = document.querySelector("h1");
+  return {
+    headerInner: innerLeft(header),
+    footerInner: innerLeft(document.querySelector("footer > div")),
+    logo: logo ? logo.getBoundingClientRect().left : null,
+    h1: h1 ? h1.getBoundingClientRect().left : null,
+  };
+};
+
+for (const width of GUTTER_WIDTHS) {
+  test(`gutters @ ${width}px: nothing touches the screen edge, header and sections line up`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ROUTES) {
+      await page.goto(BASE + route);
+      const m = await page.evaluate(gutterProbe);
+
+      expect(m.h1, `${route}: no <h1> found`).not.toBeNull();
+      expect(m.logo, `${route}: no visible header logo found`).not.toBeNull();
+      expect(m.headerInner, `${route}: no visible header container found`).not.toBeNull();
+      expect(m.footerInner, `${route}: no footer container found`).not.toBeNull();
+
+      expect(m.h1!, `${route} @ ${width}px: h1 left edge is ${m.h1}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+      expect(m.logo!, `${route} @ ${width}px: header logo left edge is ${m.logo}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+      expect(m.headerInner!, `${route} @ ${width}px: header gutter is ${m.headerInner}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+
+      // One gutter scale everywhere: the footer band must start where the header does
+      expect(
+        Math.abs(m.footerInner! - m.headerInner!),
+        `${route} @ ${width}px: footer starts at ${m.footerInner}px, header at ${m.headerInner}px`,
+      ).toBeLessThanOrEqual(1);
+
+      if (width < 1360 && EDGE_H1_ROUTES.has(route)) {
+        expect(
+          Math.abs(m.h1! - m.headerInner!),
+          `${route} @ ${width}px: h1 starts at ${m.h1}px, header content at ${m.headerInner}px`,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
+
+// --- Phone gutters and touch targets ---
+/*
+ * Phones used to get an 8px gutter, which put buttons, cards and text against
+ * the screen edge, and the phone header ran on its own, tighter padding scale,
+ * so it never lined up with the sections below it. Both now use the one
+ * `container`: 20px, rising to 24px at the sm breakpoint.
+ */
+const MIN_TOUCH = 44;
+
+for (const width of [320, 360, 390, 412, 768]) {
+  test(`phone layout @ ${width}px: 20px gutter, aligned header, 44px touch targets`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(BASE + "/");
+
+    const m = await page.evaluate(gutterProbe);
+    expect(m.headerInner!, `header gutter is ${m.headerInner}px`).toBeGreaterThanOrEqual(20);
+    expect(
+      Math.abs(m.h1! - m.headerInner!),
+      `@ ${width}px: hero h1 starts at ${m.h1}px, header content at ${m.headerInner}px`,
+    ).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.footerInner! - m.headerInner!)).toBeLessThanOrEqual(1);
+    // 360 and 412 are not in WIDTHS above, so the wider gutter is checked for
+    // overflow here too
+    await assertNoOverflow(page);
+
+    const signIn = page.locator("header").getByRole("link", { name: /Sign in/ }).locator("visible=true").first();
+    expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(MIN_TOUCH);
+
+    // Retry until hydrated: a click that lands before React attaches is lost
+    await expect(async () => {
+      await page.getByRole("button", { name: /^(Open|Close) menu$/ }).click({ timeout: 2000 });
+      await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const sheet = page.getByRole("navigation", { name: "Menu" });
+
+    // Every row, theme option and action-bar button the visitor can actually
+    // reach, measured as rendered rather than trusted from the class list
+    const short = await sheet
+      .locator('a, summary, [role="radio"], [data-menu-bar] a')
+      .evaluateAll((els, min) =>
+        els
+          .map((el) => ({ h: el.getBoundingClientRect().height, text: (el.textContent ?? "").trim().slice(0, 40) }))
+          .filter((x) => x.h > 0 && x.h < min),
+      MIN_TOUCH);
+    expect(short, `controls under ${MIN_TOUCH}px: ${JSON.stringify(short)}`).toEqual([]);
+
+    // The sheet itself must keep the same gutter as the page behind it
+    const sheetPad = await sheet.locator("> div").first().evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+    expect(sheetPad).toBeGreaterThanOrEqual(20);
+  });
+}
+
 // --- axe-core on every route, default viewport ---
 for (const route of ROUTES) {
   test(`${route}: axe-core has zero violations`, async ({ page }) => {
