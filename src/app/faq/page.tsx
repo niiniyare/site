@@ -26,7 +26,7 @@ export default function FaqPage() {
   return (
     <div className="relative isolate">
       <Backdrop tone="tint" />
-      <div className={cn(container, sectionSpacing, "max-w-4xl max-xl:px-3")}>
+      <div className={cn(container, sectionSpacing, "max-w-4xl")}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <Eyebrow>Common questions</Eyebrow>
         <h1 className={cn(headingClass, "mt-3")}>Frequently asked questions</h1>

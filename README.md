@@ -48,6 +48,7 @@ Copy `.env.example` to `.env.local`. Values are read at build time, so rebuild a
 src/config/site.ts       brand name, tagline, contacts
 src/content/              modules, statuses, navigation, home-page content, industries, FAQ, info placeholders, search
 src/components/ui/        buttons, headings, Ribbon motif, backdrops, accordion, logo
+                          (SectionHeading.tsx also exports the one page `container`)
 src/components/layout/    header, mega menus, mobile sheet, progress rail, chat widget, footer
 src/components/sections/  one file per home-page section
 src/components/screens/   product screens drawn in HTML with sample data (one kit in primitives.tsx)
@@ -60,10 +61,55 @@ public/brand/             processed logo/icon exports used by the Logo component
 design/source/            the owner's original logo files, untouched
 scripts/                  runner, Termux fix, logo exports (brand-assets.mjs), claims register (claims-register.mjs)
 qa/                       link crawler, Playwright/axe suite, content audit, screenshot capture
+                          (visual.spec.ts captures for review, page-weight.mjs measures)
 docs/                     content-claims.md (generated), screenshots/, source/ (owner documents, git-ignored)
 Makefile                  `make help` for every target
 .github/workflows/ci.yml  CI: typecheck, build, audit, link crawl, Playwright + axe
 ```
+
+### The page gutter
+
+`container` in `src/components/ui/SectionHeading.tsx` is the single definition of the page
+gutter, used by the header, every section and the footer so the three always line up:
+
+```
+mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-10
+```
+
+20px on phones, 24px from `sm`, 40px from `lg`, and the padding is never removed at any width —
+`max-w-7xl` (80rem) alone caps the content. It used to end in a reset to zero padding at `xl`,
+which, because the cap is *exactly* 1280px, took the gutter away completely at a 1280px viewport:
+the logo, headings, cards and buttons sat on the screen edge. If a width ever needs a different
+gutter, change it here rather than adding a one-off override to a page, and keep the phone/tablet
+header row (`data-header-inner` in `Header.tsx`) on the same constant. `qa/site.spec.ts` measures
+the gutter at 1024, 1279, 1280, 1281, 1366, 1440 and 1920px, and the phone widths separately; the
+overflow test cannot catch a *missing* gutter, only an oversized element.
+
+### Product screens on phones
+
+Screens in `src/components/screens/` are drawn at a fixed logical size (960x600)
+and scaled to fit with a container-query transform, so they behave like
+screenshots while staying crisp HTML. That works down to tablet width; at 390px
+the scale is about 0.35 and the smallest text renders at roughly 3px.
+
+Below `md` each screen therefore shows only its **focus region** — the one panel
+that carries the point, marked `data-focus` in the screen's markup. The crop
+does not scale a rectangle: it drops the fixed-canvas machinery altogether (no
+aspect ratio, no transform, no container query), so text renders at exactly the
+size it is authored at, at every phone width. Which parts to hide is derived
+from the markup rather than listed per screen — anything that neither is nor
+contains the focus region — so marking one element is enough, and a screen that
+is restructured later cannot fall out of step with a hardcoded rectangle. See
+`.screen.crop` in `src/app/globals.css`.
+
+To add or move a focus region: put `focus` on the `Panel` (or `data-focus` on
+any element) that should survive the crop, and give any table inside it a
+`phone={{ keep, template }}` so it drops to two or three columns. Text inside
+the crop must be at least 11px as rendered; `qa/site.spec.ts` measures this at
+390px on the home page and every module page and names anything too small.
+`ScreenDialog` adds the "Tap to see the full screen" control and the native
+`<dialog>` holding the whole screen, with the "Sample data" caption in both.
+Tablet and desktop rendering is unchanged by all of this.
 
 ### Editing the logo or palette
 
@@ -186,6 +232,7 @@ protection and a reviewed privacy policy.
 ## Quality checks
 
 ```bash
+npm run typecheck:qa    # type-check qa/ and playwright.config.ts (tsconfig.json excludes them)
 make audit        # or: npm audit --omit=dev
 make qa-links      # a real, dependency-free crawl of every internal link against a running server
 make qa-browser     # the full Playwright/axe suite — needs a real browser host (see below)
@@ -215,5 +262,7 @@ runner provides the browser this sandbox can't.
 
 - "Talk to us" lists ways to reach the team. It is not a live chat.
 - Every product screen is hand-drawn HTML with invented sample data, not a screenshot.
-- Page content runs to the window edge at exactly 1280px wide; adjust `container` in
-  `src/components/ui/SectionHeading.tsx` if a margin is wanted there.
+- On a slow or constrained host, `npm run build` can return before the build has
+  finished writing `.next/`. If `npm start` reports "Could not find a production
+  build", wait for `.next/BUILD_ID` and `.next/prerender-manifest.json` to exist
+  and start it again. CI is unaffected.

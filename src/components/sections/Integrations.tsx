@@ -44,9 +44,18 @@ const tools = moduleBySlug("connections")!.connections.map((c) => {
   return { ...c, category: kind[0], icon: kind[1] };
 });
 
+/** Phones show a short list first; the rest are a button away. */
+const PHONE_LIMIT = 6;
+
 export function Integrations() {
   const [filter, setFilter] = useState<string>("all");
-  const visible = tools.filter((t) => filter === "all" || t.category === filter);
+  const [showAll, setShowAll] = useState(false);
+  const matching = tools.filter((t) => filter === "all" || t.category === filter);
+  // Only the inline style is capped: `hidden md:flex` keeps every card in the
+  // markup, so the desktop grid is untouched and nothing is hidden from search
+  // engines or from a phone with JavaScript off.
+  const hiddenOnPhone = (i: number) => !showAll && i >= PHONE_LIMIT;
+  const extra = Math.max(0, matching.length - PHONE_LIMIT);
 
   return (
     <section id="integrations" data-anchor aria-labelledby="integrations-title" className="relative isolate">
@@ -63,7 +72,7 @@ export function Integrations() {
             </p>
             <div role="group" aria-label="Filter integrations" className="flex flex-wrap gap-1 self-start rounded-full bg-accent-soft p-1">
               {toolFilters.map((f) => (
-                <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
+                <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setShowAll(false); }}
                   className={cn("min-h-8 rounded-full px-3.5 text-xs font-semibold transition", filter === f.id ? "bg-ink text-bg" : "text-body hover:text-ink")}>
                   {f.label}
                   {f.id === "all" && ` (${tools.length})`}
@@ -71,19 +80,27 @@ export function Integrations() {
               ))}
             </div>
           </div>
-          <p role="status" className="sr-only">{visible.length} integrations shown</p>
+          <p role="status" className="sr-only">{matching.length} integrations shown</p>
           <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {visible.map(({ name, icon: Icon, text, status }) => (
-              <li key={name} className="flex animate-swap flex-col rounded-card border border-line bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift">
+            {matching.map(({ name, icon: Icon, text, status }, i) => (
+              <li key={name} className={cn("animate-swap flex-col rounded-card border border-line bg-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift sm:p-6",
+                hiddenOnPhone(i) ? "hidden md:flex" : "flex")}>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid size-12 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><Icon className="size-5" aria-hidden /></span>
+                  <span className="grid size-10 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text sm:size-12"><Icon className="size-5" aria-hidden /></span>
                   <StatusChip status={status} className="mt-1" />
                 </div>
-                <h3 className="mt-5 text-[1.0625rem] font-semibold text-ink">{name}</h3>
+                <h3 className="mt-3.5 text-[1.0625rem] font-semibold text-ink sm:mt-5">{name}</h3>
                 <p className="mt-2 text-sm leading-6 text-body">{text}</p>
               </li>
             ))}
           </ul>
+          {extra > 0 && !showAll && (
+            <button type="button" onClick={() => setShowAll(true)}
+              className="mt-5 min-h-11 w-full rounded-full border border-line-strong bg-surface px-5 text-[0.8125rem] font-semibold text-ink md:hidden">
+              Show all {matching.length} connections
+              <span className="sr-only">, {extra} more below the {PHONE_LIMIT} shown</span>
+            </button>
+          )}
         </div>
 
         <div className="on-dark relative mt-8 flex flex-col justify-between gap-5 overflow-hidden rounded-card bg-inverse-band p-6 sm:p-8 lg:flex-row lg:items-center">

@@ -40,14 +40,15 @@ export function ShiftCloseScreen() {
         <Stat label="Open differences" value="0" note="Ready to close" tone="good" />
       </div>
       <div className="flex min-h-0 flex-1 gap-3">
-        <Panel title="Cashier balances" className="flex-[1.6]">
+        <Panel focus title="Cashier balances" className="flex-[1.6]">
           <Table template="1.2fr 1fr 1fr 0.8fr 1.3fr" columns={["Cashier", "Expected", "Accounted", "Diff.", "Resolution"]}
+            phone={{ keep: [0, 2, 4], template: "1fr 1.1fr 1.3fr" }}
             rows={[
               ["Cashier A", "KSh 372,500", "KSh 372,000", <span key="d" className="text-bad">−500</span>, <Badge key="b" tone="warn">Charged to cashier</Badge>],
               ["Cashier B", "KSh 418,200", "KSh 418,200", "0", <Badge key="b" tone="good">Balanced</Badge>],
               ["Cashier C", "KSh 291,050", "KSh 291,250", <span key="d" className="text-ok">+200</span>, <Badge key="b" tone="info">Excess recorded</Badge>],
             ]} />
-          <p className="mt-auto pt-2 text-[10px] text-screen-muted">Mobile money: 64 payments imported · Card: 12 payments imported</p>
+          <p className="mt-auto pt-2 text-[10px] text-screen-muted max-md:text-[12px]">Mobile money: 64 payments imported · Card: 12 payments imported</p>
         </Panel>
         <Panel title="Checks before close" className="flex-1">
           {check("good", "Every nozzle has a closing reading")}
@@ -72,11 +73,12 @@ export function WetstockScreen() {
   const points = [50, 48, 51, 47, 46, 44, 45, 42, 40, 39, 37, 36];
   return (
     <Shell active="Forecourt" title="Tank reconciliation" subtitle="Sample station · Day shift · litres">
-      <Panel title="Expected against dipped, per tank">
+      <Panel focus title="Expected against dipped, per tank">
         <Table template="1.3fr 0.9fr 0.9fr 0.9fr 0.9fr 0.9fr 0.8fr 1fr"
           columns={["Tank", "Opening", "Receipts", "Sales", "Expected", "Dip", "Variance", "Of sales"]}
+          phone={{ keep: [0, 5, 6, 7], template: "1.4fr 1fr 1fr 1fr" }}
           rows={rows.map(([t, o, r, s, e, d, v, tone, pct]) => [t, o, r, s, e, d, v, <Badge key="b" tone={tone}>{pct}</Badge>])} />
-        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-bad"><TriangleAlert className="size-3" />T3 is outside tolerance: a reason is needed before the shift can close.</p>
+        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-bad max-md:text-[12px]"><TriangleAlert className="size-3" />T3 is outside tolerance: a reason is needed before the shift can close.</p>
       </Panel>
       <div className="flex min-h-0 flex-1 gap-3">
         <Panel title="Cumulative variance, T3, last 30 days" className="flex-[1.6]">
@@ -108,8 +110,9 @@ export function ExceptionsScreen() {
         <Stat label="Over-limit credit" value="1" note="Approved" />
         <Stat label="Back-dated entries" value="1" note="Within two days" />
       </div>
-      <Panel title="Exceptions" className="flex-1">
+      <Panel focus title="Exceptions" className="flex-1">
         <Table template="0.8fr 1fr 1.3fr 0.9fr 1.4fr 1fr" columns={["Day", "Station", "Type", "Amount", "Reason", "Status"]}
+          phone={{ keep: [1, 2, 5], template: "1fr 1.4fr 1.1fr" }}
           rows={[
             ["Mon", "Site C", "Tank variance", "−110 L", "Suspected leak", <Badge key="s" tone="warn">Pending</Badge>],
             ["Mon", "Site A", "Cash write-off", "KSh 1,800", "Drive-off", <Badge key="s" tone="warn">Pending</Badge>],
@@ -137,8 +140,9 @@ export function StatementScreen() {
         <Stat label="Overdue" value="KSh 12,700" note="Over 60 days" tone="warn" />
       </div>
       <div className="flex min-h-0 flex-1 gap-3">
-        <Panel title="Recent entries" className="flex-[1.7]">
+        <Panel focus title="Recent entries" className="flex-[1.7]">
           <Table template="0.7fr 1.6fr 1fr 1fr" columns={["Date", "Entry", "Amount", "Balance"]}
+            phone={{ keep: [1, 2, 3], template: "1.8fr 1fr 1fr" }}
             rows={[
               ["Fri", "Credit slip 0412 · Vehicle 03 · Diesel", "34,000", "318,400"],
               ["Fri", "Credit slip 0411 · Vehicle 01 · Diesel", "25,500", "284,400"],
@@ -172,9 +176,10 @@ export function StockCountScreen() {
         <Stat label="Expiring soon" value="4" note="Within 60 days" tone="warn" />
         <Stat label="Count value" value="KSh 186,400" note="At cost" />
       </div>
-      <Panel title="Count lines" className="flex-1">
+      <Panel focus title="Count lines" className="flex-1">
         <Table template="1.6fr 0.9fr 0.9fr 0.7fr 0.7fr 0.6fr 1.2fr"
           columns={["Item", "Batch", "Expiry", "System", "Counted", "Diff.", "Reason"]}
+          phone={{ keep: [0, 4, 6], template: "1.5fr 0.8fr 1.3fr" }}
           rows={[
             ["Cooking oil 1 L", "B-2207", "Mar 27", "48", "48", "0", <Badge key="r" tone="good">Matches</Badge>],
             ["Milk 500 ml", "B-2231", "Dec 26", "36", "33", <span key="d" className="text-bad">−3</span>, <Badge key="r" tone="warn">Expired, wastage</Badge>],
@@ -206,22 +211,22 @@ export function KitchenScreen() {
           ))}
         </div>
       }>
-      <div className="grid min-h-0 flex-1 grid-cols-4 gap-3">
+      <div data-focus className="grid min-h-0 flex-1 grid-cols-4 gap-3 max-md:grid-cols-1">
         {tickets.map((t) => (
           <div key={t.table} className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-screen-line bg-screen-panel">
             <div className={cn("flex items-center justify-between px-3 py-2", badgeTone[tone[t.state]])}>
               <span className="text-[12px] font-bold">{t.table}</span>
-              <span className="text-[10px] font-bold">{t.state} · {t.age}</span>
+              <span className="text-[10px] font-bold max-md:text-[12px]">{t.state} · {t.age}</span>
             </div>
-            <ul className="flex-1 space-y-2 p-3 text-[11.5px]">
+            <ul className="flex-1 space-y-2 p-3 text-[11.5px] max-md:text-[13px]">
               {t.items.map(([item, note]) => (
                 <li key={item}>
                   <span className="font-semibold text-screen-ink">{item}</span>
-                  {note && <span className="block text-[10px] text-screen-muted">{note}</span>}
+                  {note && <span className="block text-[10px] text-screen-muted max-md:text-[12px]">{note}</span>}
                 </li>
               ))}
             </ul>
-            <div className="flex gap-1.5 border-t border-screen-line p-2 text-[10.5px] font-semibold">
+            <div className="flex gap-1.5 border-t border-screen-line p-2 text-[10.5px] font-semibold max-md:text-[12px]">
               <span className="flex-1 rounded-md bg-screen-chart py-1.5 text-center text-screen-on-chart">Bump</span>
               <span className="rounded-md border border-screen-line px-2 py-1.5">Hold</span>
             </div>
@@ -254,8 +259,9 @@ export function BranchCompareScreen() {
           ))}
         </div>
       </Panel>
-      <Panel title="Side by side" className="flex-1">
+      <Panel focus title="Side by side" className="flex-1">
         <Table template="1fr 1fr 1fr 1.2fr 1fr" columns={["Station", "Litres / day", "Margin / L", "Loss / 1,000 L", "Status"]}
+          phone={{ keep: [0, 1, 4], template: "1fr 1.1fr 1.2fr" }}
           rows={sites.map(([name, , litres, margin, loss, tone]) => [name, litres, margin, loss,
             <Badge key="s" tone={tone}>{tone === "good" ? "Within range" : tone === "warn" ? "Watch" : "Investigate"}</Badge>])} />
       </Panel>
@@ -275,15 +281,16 @@ export function AuditScreen() {
   return (
     <Shell active="Audit" title="Meter readings · Day shift" subtitle="Sample station · closed · corrected once">
       <div className="flex min-h-0 flex-1 gap-3">
-        <Panel title="Readings" className="flex-[1.5]">
+        <Panel focus title="Readings" className="flex-[1.5]">
           <Table template="0.7fr 1fr 1fr 0.9fr 0.8fr" columns={["Nozzle", "Opening", "Closing", "Litres", "Source"]}
+            phone={{ keep: [0, 2, 4], template: "0.8fr 1.4fr 1.2fr" }}
             rows={[
               ["N1", "88,120", "89,310", "1,190", "Typed"],
               ["N2", "61,400", "62,280", "880", "Typed"],
               ["N3", "104,210", <span key="c"><s className="text-screen-muted">105,230</s> 105,320</span>, "1,110", <Badge key="b" tone="info">Corrected</Badge>],
               ["N4", "47,900", "48,650", "750", "Typed"],
             ]} />
-          <p className="mt-auto rounded-lg border border-screen-line bg-screen p-2 text-[10px]">This shift has one approved correction. Reports show the corrected figures.</p>
+          <p className="mt-auto rounded-lg border border-screen-line bg-screen p-2 text-[10px] max-md:text-[12px]">This shift has one approved correction. Reports show the corrected figures.</p>
         </Panel>
         <div className="flex w-72 shrink-0 flex-col rounded-xl border border-screen-line bg-screen-panel p-3.5">
           <p className="text-xs font-bold text-screen-ink">History · N3 closing reading</p>
@@ -323,22 +330,22 @@ export function TillOfflineScreen() {
             </div>
           ))}
         </div>
-        <Panel title="Current sale" className="flex-1">
+        <Panel focus title="Current sale" className="flex-1">
           {lines.map(([name, qty, amount]) => (
-            <p key={name} className="flex items-center gap-2 border-b border-screen-line py-1.5 text-[11px]">
+            <p key={name} className="flex items-center gap-2 border-b border-screen-line py-1.5 text-[11px] max-md:text-[13px]">
               <span className="min-w-0 flex-1 font-semibold text-screen-ink">{name}</span>
               <span>× {qty}</span>
               <span className="w-10 text-right font-bold text-screen-ink">{amount}</span>
             </p>
           ))}
-          <p className="mt-1 text-[10px] text-ok">Multi-buy applied: one bar soap free</p>
+          <p className="mt-1 text-[10px] text-ok max-md:text-[12px]">Multi-buy applied: one bar soap free</p>
           <p className="mt-auto flex items-center justify-between pt-2"><span className="text-xs font-semibold">Total</span><span className="text-xl font-semibold text-screen-ink">KSh 925</span></p>
-          <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+          <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-bold max-md:text-[12px]">
             <span className="rounded-lg border border-screen-chart bg-screen-panel py-2 text-center text-screen-ink">Cash</span>
             <span className="rounded-lg border border-screen-line py-2 text-center">Card</span>
             <span className="rounded-lg border border-screen-line py-2 text-center">Store credit</span>
           </div>
-          <p className="mt-2 rounded-lg bg-screen p-2 text-[10px]">Receipt printed. This sale will sync when the store is back online.</p>
+          <p className="mt-2 rounded-lg bg-screen p-2 text-[10px] max-md:text-[12px]">Receipt printed. This sale will sync when the store is back online.</p>
         </Panel>
       </div>
     </Shell>
@@ -356,8 +363,9 @@ export function PaymentsInboxScreen() {
         <Stat label="Failed" value="4" note="Retry available" tone="bad" />
       </div>
       <div className="flex min-h-0 flex-1 gap-3">
-        <Panel title="Messages" className="flex-[1.6]">
+        <Panel focus title="Messages" className="flex-[1.6]">
           <Table template="1.3fr 1fr 0.9fr 1.1fr" columns={["Reference", "Provider", "Amount", "Status"]}
+            phone={{ keep: [0, 2, 3], template: "1.3fr 0.9fr 1.1fr" }}
             rows={[
               ["SAMPLE-7F2Q", "Mobile money", "2,050", <Badge key="s" tone="good">Matched</Badge>],
               ["SAMPLE-7F2Q", "Mobile money", "2,050", <Badge key="s" tone="info">Duplicate ignored</Badge>],

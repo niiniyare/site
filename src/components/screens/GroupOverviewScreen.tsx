@@ -29,14 +29,14 @@ export function GroupOverviewScreen() {
         </div>
       </div>
 
-      <div className="grid flex-1 grid-cols-3 gap-3">
+      <div data-focus className="grid flex-1 grid-cols-3 gap-3 max-md:grid-cols-1">
         {subsidiaries.map((sub) => (
           <Panel key={sub.name} title={sub.name} className="flex-1">
-            <p className="text-xs text-screen-muted">Sales today</p>
+            <p className="text-xs text-screen-muted max-md:text-[12px]">Sales today</p>
             <p className="text-sm font-bold text-screen-ink">KSh {sub.salesM.toFixed(2)}M</p>
             <div className="mt-2.5 space-y-1.5 border-t border-screen-line pt-2.5">
               {sub.branches.map(([name, sales]) => (
-                <div key={name} className="flex items-center justify-between text-[11px]">
+                <div key={name} className="flex items-center justify-between text-[11px] max-md:text-[13px]">
                   <span className="truncate text-screen-text">{name}</span>
                   <span className="font-semibold text-screen-ink">{sales}</span>
                 </div>

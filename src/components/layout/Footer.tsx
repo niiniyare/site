@@ -71,7 +71,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 border-t border-inverse-line py-7 md:flex-row md:items-center md:justify-between">
           <div className="flex gap-3">
             <span className={iconTile}><ShieldCheck className="size-4" aria-hidden /></span>
-            <p className="max-w-lg leading-6"><span className="block font-semibold text-inverse-text">Data ownership</span>The business keeps control of its data; roles and permissions govern who can see what.</p>
+            <p className="max-w-lg leading-6"><span className="block font-semibold text-inverse-text">Data ownership</span>Designed so that the business keeps control of its data, with roles and permissions governing who can see what.</p>
           </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">

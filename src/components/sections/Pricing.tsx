@@ -20,22 +20,22 @@ export function Pricing() {
             number that would not fit most businesses.
           </p>
           <p className="mt-3 max-w-lg text-sm leading-6 text-body">
-            Tiers describe scope, not finished software: the modules are in development or planned.
-            Each one&apos;s status is on <Link href="/platform" className="font-semibold text-accent-text underline">the platform page</Link>.
+            Tiers describe scope, not finished software. Every module&apos;s status is on{" "}
+            <Link href="/platform" className="font-semibold text-accent-text underline">the platform page</Link>.
           </p>
         </div>
 
         <ul className="mx-auto mt-10 grid max-w-md gap-5 lg:max-w-none lg:grid-cols-3">
           {plans.map((plan) => (
             <li key={plan.id} className="flex">
-              <article className={cn("relative flex w-full flex-col overflow-hidden rounded-card border bg-surface p-7 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift", plan.featured ? "border-accent" : "border-line")}>
+              <article className={cn("relative flex w-full flex-col overflow-hidden rounded-card border bg-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-7", plan.featured ? "border-accent" : "border-line")}>
                 {plan.featured && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-accent" />}
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
                   {plan.featured && <p className="rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[0.6875rem] font-semibold tracking-[0.1em] text-accent-text uppercase">Built for growth</p>}
                 </div>
                 <p className="mt-1.5 text-sm text-body">{plan.text}</p>
-                <ul className="mt-6 mb-8 space-y-3 border-t border-line pt-6">
+                <ul className="mt-5 mb-6 space-y-2.5 border-t border-line pt-5 sm:mt-6 sm:mb-8 sm:space-y-3 sm:pt-6">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-center gap-3 text-[0.8125rem] font-medium text-body">
                       <Check className="size-4 shrink-0 text-accent-text" aria-hidden />{f}

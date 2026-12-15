@@ -48,7 +48,7 @@ export function PosScreen() {
 
   return (
     <Shell compact active="Point of sale" title="Counter" subtitle="Demo till · nothing is saved">
-      <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
+      <div data-focus className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
         <div className="grid grid-cols-3 content-start gap-2 sm:flex-[1.5]">
           {products.map((p, i) => (
             <button
@@ -64,7 +64,7 @@ export function PosScreen() {
               <span className="mb-2 hidden h-14 place-items-center rounded-lg bg-accent-soft text-lg font-semibold text-accent-text sm:grid">
                 {p.name.slice(0, 2)}
               </span>
-              <span className="block truncate text-[11px] font-semibold text-screen-ink">{p.name}</span>
+              <span className="block truncate text-[11px] font-semibold text-screen-ink max-md:text-[13px]">{p.name}</span>
               <span className="block text-xs font-semibold text-accent-text">KSh {p.price}</span>
             </button>
           ))}
@@ -74,7 +74,7 @@ export function PosScreen() {
           <ul className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
             {!lines.length && <li className="py-4 text-center text-xs">Tap a product to add it.</li>}
             {lines.map((p) => (
-              <li key={p.name} className="flex items-center gap-1.5 border-b border-screen-line py-1.5 text-[11px]">
+              <li key={p.name} className="flex items-center gap-1.5 border-b border-screen-line py-1.5 text-[11px] max-md:text-[13px]">
                 <span className="min-w-0 flex-1 truncate font-semibold text-screen-ink">{p.name}</span>
                 <button type="button" onClick={() => change(p.name, -1)} aria-label={`Remove one ${p.name}`} className={stepper}>
                   <Minus className="size-4" />
@@ -94,7 +94,7 @@ export function PosScreen() {
           <div className="mt-2 flex gap-1.5" role="group" aria-label="Payment method">
             {methods.map((m) => (
               <button key={m} type="button" aria-pressed={m === method} onClick={() => setMethod(m)}
-                className={cn("h-11 flex-1 rounded-lg border px-1 text-[10px] font-bold",
+                className={cn("h-11 flex-1 rounded-lg border px-1 text-[10px] font-bold max-md:text-[12px]",
                   m === method ? "border-accent bg-accent-soft text-accent-text" : "border-screen-line")}>
                 {m}
               </button>
@@ -111,7 +111,7 @@ export function PosScreen() {
               Complete demo sale
             </button>
           </div>
-          <p role="status" className={cn("text-[11px] font-semibold text-ok", message && "mt-1.5")}>{message}</p>
+          <p role="status" className={cn("text-[11px] font-semibold text-ok max-md:text-[13px]", message && "mt-1.5")}>{message}</p>
         </div>
       </div>
     </Shell>

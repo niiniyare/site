@@ -38,7 +38,7 @@ Page: `/platform/erp-core`. Overview, problem, outcomes and steps: Company text 
 | Roadmap: Connections. Payments, tax systems and devices through one inbox. | Planned | fms.md §18; owner's brief B3 |
 | FAQ: We have one shop. Is this too big for us? A single site is simply a group of one. It starts with the modules it needs and can add branches, companies or modules later without moving to another system. | In development | Company text in the repository (src/config/site.ts, About page); fms.md §2 Design principles |
 | FAQ: Can we start with one module? Yes, modules are designed to plug into the same core. Talk to the team about which modules are far enough along for your start date. | In development | Company text in the repository (src/config/site.ts, About page); fms.md §2 Design principles |
-| FAQ: What does one connected system mean in practice? A sale at the counter updates stock, posts to the accounts and appears in reports from the same record. Nobody copies it from one tool to another, so the figures cannot drift apart. | In development | Company text in the repository (src/config/site.ts, About page); fms.md §2 Design principles |
+| FAQ: What does one connected system mean in practice? It is designed so that a sale at the counter updates stock, posts to the accounts and appears in reports from the same record. Nobody copies it from one tool to another, so the figures cannot drift apart. | In development | Company text in the repository (src/config/site.ts, About page); fms.md §2 Design principles |
 
 ## Finance (In development)
 
@@ -347,6 +347,95 @@ Page: `/platform/connections`. Overview, problem, outcomes and steps: fms.md §1
 | FAQ: Which mobile money providers and tax systems will you support? Each provider and each country's tax system sits behind its own adapter. Which come first is still being decided, and none is live yet, so tell the team which ones matter to you. | Planned | fms.md §12 Integrations and automation; pos-ecosystem-design-guide.md (not provided; owner's brief B3) §5.7, §5.8, §8, §10 |
 | FAQ: Do we need new pump or tank equipment? The plan is to read existing tank gauges and forecourt controllers through a small bridge at the station rather than replace them. The supported devices will be confirmed when that work starts. | Planned | fms.md §12 Integrations and automation; pos-ecosystem-design-guide.md (not provided; owner's brief B3) §5.7, §5.8, §8, §10 |
 | FAQ: What happens when a connection fails? The message is kept, its error is shown, and it can be retried. Nothing is processed twice, because each message is recognised by its outside reference. | Planned | fms.md §12 Integrations and automation; pos-ecosystem-design-guide.md (not provided; owner's brief B3) §5.7, §5.8, §8, §10 |
+
+## Public copy outside the modules
+
+The site description, home page, about page and site-wide FAQ. Unlike module capabilities, these are not traced to a numbered source section, so the last column says whether the owner still needs to confirm the claim. "Asserts behaviour" means the sentence says the product does something today, with no hedge and no status chip beside it.
+
+| Where | Claim | Reading | Owner must confirm |
+|---|---|---|---|
+| src/config/site.ts:14 (meta, OG, Twitter, JSON-LD) | Awo Systems is designed to connect operations, finance and decision-making in one system, replacing fragmented tools with one systematic way of working. | Not a behaviour claim | no |
+| src/config/site.ts:12 (tagline) | Let Complexity Find Its Order. | Not a behaviour claim | no |
+| src/content/home.ts:7 (hero, Fuel station) | Pump sales, wetstock and station accounts in one record. | Not a behaviour claim | no |
+| src/content/home.ts:8 (hero, Retail & wholesale) | A till designed to keep selling offline, with branch stock and prices in agreement. | Not a behaviour claim | no |
+| src/content/home.ts:9 (hero, Restaurant) | Orders, kitchen tickets and split bills on one system. | Not a behaviour claim | no |
+| src/content/home.ts:10 (hero, Distribution) | Warehouse stock, transfers and purchasing on one record. | Not a behaviour claim | no |
+| src/content/home.ts:11 (hero, Services) | Invoicing, receivables and profit by office on one record. | Not a behaviour claim | no |
+| src/content/home.ts:15 (promise, Less effort) | Sophisticated business management without complicated systems or excessive administration. | Not a behaviour claim | no |
+| src/content/home.ts:16 (promise, More clarity) | Reliable, consistent financial data gives decision-makers the complete context they need. | **Asserts behaviour** | **yes** |
+| src/content/home.ts:17 (promise, Your data, your control) | Designed so that the business keeps control of its own data, with access governed by roles, not guesswork. | Hedged as design intent | no |
+| src/content/home.ts:21 (principle, Accessible technology) | Built around the people who use it, not around the technology itself. | Not a behaviour claim | no |
+| src/content/home.ts:22 (principle, Practical administration) | Everyday tasks stay short enough to learn on the job, not in a manual. | Not a behaviour claim | no |
+| src/content/home.ts:23 (principle, Data ownership) | Designed so that the business keeps control of its own data, under roles it sets. | Hedged as design intent | no |
+| src/content/home.ts:43 (what changes) | One connected system, designed so that operations and finance tell the same story. | Not a behaviour claim | no |
+| src/content/home.ts:44 (what changes) | Built so that branches and subsidiaries roll up into one view as they trade. | Not a behaviour claim | no |
+| src/content/home.ts:45 (what changes) | Designed so that each sale updates stock, payments and reports together, once. | Hedged as design intent | no |
+| src/content/home.ts:49 (tour, Point of sale) | Try it: add items, choose how the customer pays and complete a demo sale. The till is designed to keep selling when the internet drops. | Not a behaviour claim | no |
+| src/content/home.ts:49 (tour point, Point of sale) | Tap to add products | Not a behaviour claim | no |
+| src/content/home.ts:49 (tour point, Point of sale) | Clear running total | Not a behaviour claim | no |
+| src/content/home.ts:49 (tour point, Point of sale) | Online, printing and syncing shown plainly | Not a behaviour claim | no |
+| src/content/home.ts:50 (tour, Shift close) | Meters, tanks, credit, cashiers, then one review. It is built so that the shift cannot close while a difference is open. | Not a behaviour claim | no |
+| src/content/home.ts:50 (tour point, Shift close) | Opening readings locked | Not a behaviour claim | no |
+| src/content/home.ts:50 (tour point, Shift close) | Every cashier balanced | Not a behaviour claim | no |
+| src/content/home.ts:50 (tour point, Shift close) | Posted in one step, or not at all | Not a behaviour claim | no |
+| src/content/home.ts:51 (tour, Wetstock) | Opening stock, deliveries and meter sales give the expected dip. It is built so that anything outside tolerance needs a reason. | Not a behaviour claim | no |
+| src/content/home.ts:51 (tour point, Wetstock) | Dips by depth or litres | Not a behaviour claim | no |
+| src/content/home.ts:51 (tour point, Wetstock) | Tolerances you set | Not a behaviour claim | no |
+| src/content/home.ts:51 (tour point, Wetstock) | Cumulative variance over 30 days | Not a behaviour claim | no |
+| src/content/home.ts:52 (tour, Finance and reconciliation) | Sales and takings are designed to post by themselves, with each mobile money and card payment keeping its reference so it can be ticked off against the statement. | Not a behaviour claim | no |
+| src/content/home.ts:52 (tour point, Finance and reconciliation) | Split by payment type | Not a behaviour claim | no |
+| src/content/home.ts:52 (tour point, Finance and reconciliation) | Unmatched payments listed | Not a behaviour claim | no |
+| src/content/home.ts:52 (tour point, Finance and reconciliation) | Clearing accounts by provider | Not a behaviour claim | no |
+| src/content/home.ts:53 (tour, Group view) | Volume, margin and losses for each site in one table, and combined at company and group level. | Not a behaviour claim | no |
+| src/content/home.ts:53 (tour point, Group view) | Sites grouped by region or owner | Not a behaviour claim | no |
+| src/content/home.ts:53 (tour point, Group view) | Same records as each site's reports | Not a behaviour claim | no |
+| src/content/home.ts:53 (tour point, Group view) | Drill down to the shift | Not a behaviour claim | no |
+| src/content/home.ts:37 (plan, Starter) | For one operating unit getting off fragmented tools. | Not a behaviour claim | no |
+| src/content/home.ts:37 (plan feature, Starter) | One location | Not a behaviour claim | no |
+| src/content/home.ts:37 (plan feature, Starter) | Core operations and finance | Not a behaviour claim | no |
+| src/content/home.ts:37 (plan feature, Starter) | Standard support | Not a behaviour claim | no |
+| src/content/home.ts:38 (plan, Growth) | For growing, multi-branch operations. | Not a behaviour claim | no |
+| src/content/home.ts:38 (plan feature, Growth) | Several branches, compared side by side | Not a behaviour claim | no |
+| src/content/home.ts:38 (plan feature, Growth) | Inventory and purchasing | Not a behaviour claim | no |
+| src/content/home.ts:38 (plan feature, Growth) | Roles and permissions | Not a behaviour claim | no |
+| src/content/home.ts:38 (plan feature, Growth) | Priority onboarding | Not a behaviour claim | no |
+| src/content/home.ts:39 (plan, Group) | For multi-subsidiary groups and complex operations. | Not a behaviour claim | no |
+| src/content/home.ts:39 (plan feature, Group) | Consolidated group reporting | Not a behaviour claim | no |
+| src/content/home.ts:39 (plan feature, Group) | Multiple subsidiaries, one structure | Not a behaviour claim | no |
+| src/content/home.ts:39 (plan feature, Group) | Data ownership controls | Not a behaviour claim | no |
+| src/content/home.ts:39 (plan feature, Group) | Dedicated onboarding | Not a behaviour claim | no |
+| src/content/faq.ts:? (FAQ, Overview) | Awo Systems is designed to connect operations, finance and inventory in one ERP core, with domain-specific solutions for industries such as retail, fuel retail, restaurants, distribution and services. Every module is in development or planned, with the status of each on the platform page. | Not a behaviour claim | no |
+| src/content/faq.ts:12 (FAQ, Industries) | Ten industries today, from retail and wholesale to petroleum and energy, restaurants, manufacturing, distribution, hospitality, agriculture, professional services, construction and healthcare. See the Industries pages for detail. | Not a behaviour claim | no |
+| src/content/faq.ts:13 (FAQ, Data ownership) | The business does. Data ownership is a stated principle of the design, with access governed by roles the business sets. | Not a behaviour claim | no |
+| src/content/faq.ts:14 (FAQ, Integrations) | No. Every integration on this site is labelled Planned or By design, matching what is actually built. Ask the team for current status before relying on one. | Not a behaviour claim | no |
+| src/content/faq.ts:15 (FAQ, Structure) | Yes. The Growth and Group tiers are built for multi-branch and multi-subsidiary organisations, with consolidated reporting. | Not a behaviour claim | no |
+| src/content/faq.ts:16 (FAQ, Staff access) | Roles and permissions decide who can sell, approve, view financial data or change records. | Not a behaviour claim | no |
+| src/content/faq.ts:17 (FAQ, Getting started) | Send a message with the type of business, its structure and what it needs connected. Setup is planned around that. | Not a behaviour claim | no |
+| src/app/about/page.tsx:25 | A business technology company, focused on order. | Not a behaviour claim | no |
+| src/app/about/page.tsx:35 | Sophisticated management, without complicated systems. | Not a behaviour claim | no |
+| src/app/about/page.tsx:37 | Sophisticated business management should not require complicated systems, excessive administration or costly technology. Awo is designed to make business operations more systematic with less effort, creating reliable and consistent financial data that gives decision-makers the complete context they need. | Hedged as design intent | no |
+| src/app/about/page.tsx:55 | Awo is designed to bring the many moving parts of business into one connected platform, uniting enterprise resource planning with industry-specific solutions. Powerful business technology should be accessible, practical and built around the people who use it. The design connects operational activity with reliable financial information while the business keeps control of its data. | Hedged as design intent | no |
+| src/app/about/page.tsx:75 | One connected system. Less effort. Greater clarity. | Not a behaviour claim | no |
+| src/app/platform/page.tsx:27 | One record under the whole business, with a module for each part of it. | Not a behaviour claim | no |
+| src/app/platform/page.tsx:29 | Awo is designed so that a sale at the counter updates stock, posts to the accounts and appears in reports from the same record. Each module below says how far along it is, so nothing here is a promise it cannot keep. | Hedged as design intent | no |
+| src/app/platform/page.tsx:52 | The core in the middle, every module around it, all reading and writing the same records. | Not a behaviour claim | no |
+| src/app/platform/page.tsx:61 | Pick what you need to do, and see the modules that do it. | Not a behaviour claim | no |
+| src/app/platform/page.tsx:70 | Core: part of how Awo serves that industry. Planned: on the roadmap for it. Every cell links to the module. | Not a behaviour claim | no |
+| src/components/sections/Hero.tsx:39 | One connected system for every part of the business. | Not a behaviour claim | no |
+| src/components/sections/Hero.tsx:42 | Awo Systems is designed to connect operations, finance and decision-making, replacing fragmented tools with one systematic way of running the business. | Not a behaviour claim | no |
+| src/components/sections/Industries.tsx:12 (section lead) | Awo is designed to connect the records that matter most for the business, whatever it sells, makes, moves or delivers. | Not a behaviour claim | no |
+| src/components/sections/Integrations.tsx:? | ; /** Category and icon per connection; names, text and status come from the Connections module. */ const kinds: Record | Not a behaviour claim | no |
+| src/components/sections/Integrations.tsx:49 | filter === "all" \|\| t.category === filter); return ( | Not a behaviour claim | no |
+| src/components/sections/Integrations.tsx:62 | Ask the team before relying on any status shown here. | Not a behaviour claim | no |
+| src/components/sections/Integrations.tsx:56 (section lead) | Every outside system is designed to arrive through one inbox that stores each message, ignores duplicates and retries failures. None of these connections is live yet. | Hedged as design intent | no |
+| src/components/sections/Pricing.tsx:19 | Pricing depends on scope and scale, so we quote it directly rather than publish a number that would not fit most businesses. | Not a behaviour claim | no |
+| src/components/sections/Pricing.tsx:23 | Tiers describe scope, not finished software: the modules are in development or planned. Each one&apos;s status is on | Not a behaviour claim | no |
+| src/components/sections/Pricing.tsx:54 | Tell us how the business is structured and what it needs connected. | Not a behaviour claim | no |
+| src/components/sections/Outcomes.tsx:37 | This slot is reserved for real, consented customer stories once they exist. | Not a behaviour claim | no |
+| src/components/sections/Outcomes.tsx:15 (section lead) | Not a testimonial — a plain comparison of how these problems usually play out, against what one connected system changes. | Not a behaviour claim | no |
+| src/components/layout/Footer.tsx:31 | One connected system. Less effort. Greater clarity. | Not a behaviour claim | no |
+| src/components/layout/Footer.tsx:45 | Business technology for organisations that operate across multiple departments, locations, activities or subsidiaries, replacing fragmented systems with one. | Not a behaviour claim | no |
+| src/components/layout/Footer.tsx:74 | Designed so that the business keeps control of its data, with roles and permissions governing who can see what. | Hedged as design intent | no |
 
 ## Industries
 

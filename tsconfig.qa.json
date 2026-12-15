@@ -1,0 +1,10 @@
+{
+  "//": "The QA suite's own code. tsconfig.json excludes qa/ because Next's build does not compile it, which left qa/*.ts unchecked by every gate; `npm run typecheck:qa` closes that gap.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "types": ["node"]
+  },
+  "include": ["qa/**/*.ts", "playwright.config.ts"],
+  "exclude": ["node_modules"]
+}

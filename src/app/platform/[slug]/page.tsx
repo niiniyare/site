@@ -119,10 +119,10 @@ export default async function ModulePage({ params }: Props) {
           {/* 4. How it works */}
           <section id="how" data-anchor aria-labelledby="how-title" className={cn(section, "border-t border-line")}>
             <h2 id="how-title" className={h2}>How it works</h2>
-            <div className={cn("mt-8 grid gap-8", m.workflowScreen && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start")}>
-              <ol className={cn("grid gap-3", !m.workflowScreen && "sm:grid-cols-2 lg:grid-cols-5")}>
+            <div className={cn("mt-8 grid grid-cols-[minmax(0,1fr)] gap-8", m.workflowScreen && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start")}>
+              <ol className={cn("grid grid-cols-[minmax(0,1fr)] gap-3", !m.workflowScreen && "sm:grid-cols-2 lg:grid-cols-5")}>
                 {m.steps.map((s, i) => (
-                  <li key={s.title} className="flex gap-4 rounded-card border border-line bg-surface p-5">
+                  <li key={s.title} className="flex min-w-0 gap-4 rounded-card border border-line bg-surface p-5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-bg">{i + 1}</span>
                     <span className="min-w-0">
                       <span className="block font-semibold text-ink">{s.title}</span>

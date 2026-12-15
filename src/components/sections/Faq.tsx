@@ -28,8 +28,8 @@ export function Faq() {
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </SectionHeading>
-        <div className="mt-12 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
-          <div className="relative overflow-hidden rounded-card bg-surface p-6 shadow-card lg:sticky lg:top-24">
+        <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:mt-12">
+          <div className="relative hidden overflow-hidden rounded-card bg-surface p-6 shadow-card sm:block lg:sticky lg:top-24">
             <span className="grid size-11 place-items-center rounded-full border border-accent-line bg-accent-soft text-accent-text"><CircleHelp className="size-5" aria-hidden /></span>
             <h3 className="mt-5 text-2xl font-semibold text-ink">Still deciding?</h3>
             <p className="mt-3 text-sm leading-7 text-body">Start with the topic closest to the business, or ask the team directly.</p>

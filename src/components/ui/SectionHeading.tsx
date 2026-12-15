@@ -1,8 +1,22 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export const container = "mx-auto w-full max-w-7xl px-2 sm:px-6 lg:px-10 xl:px-0";
-export const sectionSpacing = "py-20 sm:py-24 lg:py-28";
+/**
+ * The one container used by the header, every section and the footer, so the
+ * three always line up. The padding is never dropped: `max-w-7xl` is exactly
+ * 80rem, so resetting it to zero at `xl` took the gutter away completely at a
+ * 1280px viewport and put the logo, headings, cards and buttons on the screen
+ * edge. The width cap alone does the limiting now, and the gutter always
+ * stays: 20px on phones, 24px from `sm`, 40px from `lg`.
+ */
+export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-10";
+/**
+ * Section padding. Cut from 80/96/112px: the home page ran to ~25,800px at
+ * 390px, and on a phone this padding alone accounted for a screenful of
+ * scrolling between every section. About a quarter less on phones, a seventh
+ * less from `sm`.
+ */
+export const sectionSpacing = "py-12 sm:py-16 lg:py-20";
 
 /** A short italic tagline-style accent line, not the old dot+uppercase eyebrow. */
 export function Eyebrow({ children, light, className }: { children: ReactNode; light?: boolean; className?: string }) {

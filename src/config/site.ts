@@ -11,7 +11,7 @@ export const site = {
   name: "Awo Systems",
   tagline: "Let Complexity Find Its Order.",
   description:
-    "Awo Systems connects operations, finance and decision-making in one system, replacing fragmented tools with a single, systematic way of running a business.",
+    "Awo Systems is designed to connect operations, finance and decision-making in one system, replacing fragmented tools with one systematic way of working.",
   url: env(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
   location: "Nairobi, Kenya",
   appUrl: env(process.env.NEXT_PUBLIC_APP_URL)?.replace(/\/$/, ""),

@@ -48,8 +48,43 @@ const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
 
 async function assertNoOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  expect(overflow, "document.documentElement.scrollWidth exceeds window.innerWidth").toBe(false);
+  // Naming the widest element turns "something overflows" into something
+  // actionable: the message says which element and by how much.
+  const overflow = await page.evaluate(() => {
+    const limit = window.innerWidth;
+    if (document.documentElement.scrollWidth <= limit + 1) return null;
+    // A decorative circle inside an `overflow-hidden` parent still has a wide
+    // layout box but adds nothing to the scroll area, so clipped elements are
+    // skipped: otherwise the widest box is reported and it is never the cause.
+    const clipped = (el: Element, right: number) => {
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const o = getComputedStyle(n);
+        const hides = /hidden|clip|auto|scroll/.test(o.overflowX);
+        if (hides && n.getBoundingClientRect().right + window.scrollX <= right - 1) return true;
+      }
+      return false;
+    };
+    const over: { selector: string; right: number }[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const right = box.right + window.scrollX;
+      if (right <= limit + 1 || clipped(el, right)) continue;
+      const id = el.id ? `#${el.id}` : "";
+      const cls = el.className && typeof el.className === "string"
+        ? "." + el.className.trim().split(/\s+/).slice(0, 4).join(".")
+        : "";
+      over.push({ selector: `${el.tagName.toLowerCase()}${id}${cls}`, right: Math.round(right) });
+    }
+    over.sort((a, b) => b.right - a.right);
+    return { scrollWidth: document.documentElement.scrollWidth, limit, over: over.slice(0, 3) };
+  });
+  expect(
+    overflow,
+    overflow
+      ? `page scrolls sideways: scrollWidth ${overflow.scrollWidth} > ${overflow.limit}; unclipped elements past the edge: ${overflow.over.map((o) => `${o.selector} @ ${o.right}px`).join(", ") || "none found (check a transform or a negative margin)"}`
+      : "",
+  ).toBeNull();
 }
 
 /**
@@ -86,6 +121,338 @@ for (const route of ROUTES) {
       expect(box && box.width <= width + 1, "header wider than viewport").toBe(true);
     });
   }
+}
+
+// --- Side gutter: content must never touch the screen edge ---
+/*
+ * The overflow test above cannot see a *missing* gutter: it only catches an
+ * element wider than the viewport. `container` used to reset its padding to
+ * zero at the xl breakpoint, and because `max-w-7xl` is exactly 80rem the
+ * gutter vanished completely at a 1280px viewport — the logo, h1, cards and
+ * buttons sat at x=0. These tests measure the gutter itself, at and either
+ * side of that breakpoint.
+ */
+const GUTTER_WIDTHS = [1024, 1279, 1280, 1281, 1366, 1440, 1920];
+const MIN_GUTTER = 16;
+
+/**
+ * Routes whose <h1> sits on the container's own left inner edge, so it must
+ * line up with the header. The rest centre or narrow their heading by design
+ * (SimplePage is centred; /about, /industries and /contact centre a reading
+ * column; /faq narrows to max-w-4xl), so their h1 is legitimately inset
+ * further. Every route is still checked for the minimum gutter and for the
+ * header and footer agreeing on one gutter scale.
+ */
+const EDGE_H1_ROUTES = new Set(["/", "/platform", ...MODULE_SLUGS.map((s) => `/platform/${s}`)]);
+
+/** Left edge of the padding box, i.e. where the content inside actually starts. */
+const gutterProbe = () => {
+  const shown = (el: Element) => !!(el as HTMLElement).offsetParent;
+  const innerLeft = (el: Element | undefined | null) => {
+    if (!el) return null;
+    return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft);
+  };
+  const header = [...document.querySelectorAll("header [data-header-inner]")].find(shown);
+  const logo = [...document.querySelectorAll('header a[aria-label="Awo Systems home"]')].find(shown);
+  const h1 = document.querySelector("h1");
+  return {
+    headerInner: innerLeft(header),
+    footerInner: innerLeft(document.querySelector("footer > div")),
+    logo: logo ? logo.getBoundingClientRect().left : null,
+    h1: h1 ? h1.getBoundingClientRect().left : null,
+  };
+};
+
+for (const width of GUTTER_WIDTHS) {
+  test(`gutters @ ${width}px: nothing touches the screen edge, header and sections line up`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ROUTES) {
+      await page.goto(BASE + route);
+      const m = await page.evaluate(gutterProbe);
+
+      expect(m.h1, `${route}: no <h1> found`).not.toBeNull();
+      expect(m.logo, `${route}: no visible header logo found`).not.toBeNull();
+      expect(m.headerInner, `${route}: no visible header container found`).not.toBeNull();
+      expect(m.footerInner, `${route}: no footer container found`).not.toBeNull();
+
+      expect(m.h1!, `${route} @ ${width}px: h1 left edge is ${m.h1}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+      expect(m.logo!, `${route} @ ${width}px: header logo left edge is ${m.logo}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+      expect(m.headerInner!, `${route} @ ${width}px: header gutter is ${m.headerInner}px`).toBeGreaterThanOrEqual(MIN_GUTTER);
+
+      // One gutter scale everywhere: the footer band must start where the header does
+      expect(
+        Math.abs(m.footerInner! - m.headerInner!),
+        `${route} @ ${width}px: footer starts at ${m.footerInner}px, header at ${m.headerInner}px`,
+      ).toBeLessThanOrEqual(1);
+
+      if (width < 1360 && EDGE_H1_ROUTES.has(route)) {
+        expect(
+          Math.abs(m.h1! - m.headerInner!),
+          `${route} @ ${width}px: h1 starts at ${m.h1}px, header content at ${m.headerInner}px`,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
+
+// --- Phone gutters and touch targets ---
+/*
+ * Phones used to get an 8px gutter, which put buttons, cards and text against
+ * the screen edge, and the phone header ran on its own, tighter padding scale,
+ * so it never lined up with the sections below it. Both now use the one
+ * `container`: 20px, rising to 24px at the sm breakpoint.
+ */
+const MIN_TOUCH = 44;
+
+for (const width of [320, 360, 390, 412, 768]) {
+  test(`phone layout @ ${width}px: 20px gutter, aligned header, 44px touch targets`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(BASE + "/");
+
+    const m = await page.evaluate(gutterProbe);
+    expect(m.headerInner!, `header gutter is ${m.headerInner}px`).toBeGreaterThanOrEqual(20);
+    expect(
+      Math.abs(m.h1! - m.headerInner!),
+      `@ ${width}px: hero h1 starts at ${m.h1}px, header content at ${m.headerInner}px`,
+    ).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.footerInner! - m.headerInner!)).toBeLessThanOrEqual(1);
+    // 360 and 412 are not in WIDTHS above, so the wider gutter is checked for
+    // overflow here too
+    await assertNoOverflow(page);
+
+    const signIn = page.locator("header").getByRole("link", { name: /Sign in/ }).locator("visible=true").first();
+    expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(MIN_TOUCH);
+
+    // Retry until hydrated: a click that lands before React attaches is lost
+    await expect(async () => {
+      await page.getByRole("button", { name: /^(Open|Close) menu$/ }).click({ timeout: 2000 });
+      await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const sheet = page.getByRole("navigation", { name: "Menu" });
+
+    // Every row, theme option and action-bar button the visitor can actually
+    // reach, measured as rendered rather than trusted from the class list
+    const short = await sheet
+      .locator('a, summary, [role="radio"], [data-menu-bar] a')
+      .evaluateAll((els, min) =>
+        els
+          .map((el) => ({ h: el.getBoundingClientRect().height, text: (el.textContent ?? "").trim().slice(0, 40) }))
+          // 11 * 4px computes to 43.99993896484375, so compare with a
+          // subpixel of slack rather than failing a target that is 44px
+          .filter((x) => x.h > 0 && x.h < min - 0.05),
+      MIN_TOUCH);
+    expect(short, `controls under ${MIN_TOUCH}px: ${JSON.stringify(short)}`).toEqual([]);
+
+    // The sheet itself must keep the same gutter as the page behind it
+    const sheetPad = await sheet.locator("> div").first().evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+    expect(sheetPad).toBeGreaterThanOrEqual(20);
+  });
+}
+
+// --- Industries bento grid: fills its rows, no orphan tile ---
+/*
+ * Ten industries in a plain three-column grid left Healthcare alone on a row
+ * of its own. The bento has to tile exactly instead: a 2x2 hero, two tiles two
+ * columns wide and seven single cells is 15 cells, five full rows of three.
+ *
+ * Checked by area rather than by eye: if the tiles' combined area equals the
+ * grid's area minus its gaps, there is no hole anywhere in the layout — which
+ * a last-row-only check would miss.
+ */
+for (const width of [1024, 1280, 1440, 1920]) {
+  test(`industries bento @ ${width}px: every row filled, no orphan tile`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1200 });
+    await page.goto(BASE + "/#industries");
+
+    const measured = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
+      const style = getComputedStyle(grid);
+      const gapX = parseFloat(style.columnGap) || 0;
+      const box = grid.getBoundingClientRect();
+      const tiles = [...grid.children].map((li) => li.getBoundingClientRect());
+
+      // Column and row starts: every track begins at some tile's edge
+      const uniq = (xs: number[]) => [...new Set(xs.map((v) => Math.round(v)))].sort((a, b) => a - b);
+      const cols = uniq(tiles.map((t) => t.left)).length;
+      const rows = uniq(tiles.map((t) => t.top)).length;
+
+      // Probe the inside of every track intersection: a cell whose own corner
+      // is covered by no tile is a hole. Exact, and it names the empty cell,
+      // where summing gap bands only ever gives an area that is hard to read.
+      const colLefts = uniq(tiles.map((t) => t.left));
+      const rowTops = uniq(tiles.map((t) => t.top));
+      const holes: string[] = [];
+      for (let r = 0; r < rowTops.length; r++) {
+        for (let c = 0; c < colLefts.length; c++) {
+          const x = colLefts[c] + 4;
+          const y = rowTops[r] + 4;
+          const covered = tiles.some((t) => x >= t.left && x <= t.right && y >= t.top && y <= t.bottom);
+          if (!covered) holes.push(`row ${r + 1}, column ${c + 1}`);
+        }
+      }
+
+      const lastBottom = Math.max(...tiles.map((t) => t.bottom));
+      const lastRow = tiles.filter((t) => Math.abs(t.bottom - lastBottom) < 2);
+      const lastRowWidth = lastRow.reduce((sum, t) => sum + t.width, 0) + (lastRow.length - 1) * gapX;
+
+      return {
+        tiles: tiles.length, cols, rows, holes,
+        gridWidth: box.width, lastRowWidth, lastRowCount: lastRow.length,
+      };
+    });
+
+    expect(measured.tiles, "all ten industries rendered").toBe(10);
+    expect(measured.cols, `columns at ${width}px`).toBe(3);
+    expect(measured.rows, "five rows of three").toBe(5);
+
+    expect(measured.holes, `empty cells: ${measured.holes.join("; ")}`).toEqual([]);
+
+    // And the last row reaches the full width, so nothing is stranded on it
+    expect(
+      Math.abs(measured.lastRowWidth - measured.gridWidth),
+      `last row holds ${measured.lastRowCount} tile(s) spanning ${Math.round(measured.lastRowWidth)}px of ${Math.round(measured.gridWidth)}px`,
+    ).toBeLessThan(2);
+  });
+}
+
+// Tablet and phone drop the bento spans, so the same ten tiles must still fill
+for (const [width, cols] of [[768, 2], [390, 1]] as const) {
+  test(`industries grid @ ${width}px: ${cols} column(s), no orphan`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1200 });
+    await page.goto(BASE + "/#industries");
+    const m = await page.locator("[data-industry-grid]").first().evaluate((grid) => {
+      // Phones show the first six until "Show all" is pressed; the rest are
+      // display:none and have no box, so only rendered tiles are measured.
+      const tiles = [...grid.children].filter((li) => li.getClientRects().length).map((li) => li.getBoundingClientRect());
+      const uniq = (xs: number[]) => [...new Set(xs.map((v) => Math.round(v)))];
+      return { total: grid.children.length, tiles: tiles.length, cols: uniq(tiles.map((t) => t.left)).length,
+               widths: uniq(tiles.map((t) => Math.round(t.width))).length };
+    });
+    // Every industry stays in the markup even when the phone list is cut short
+    expect(m.total, "all ten industries in the markup").toBe(10);
+    expect(m.tiles, "rendered tiles").toBeGreaterThanOrEqual(6);
+    expect(m.cols, `columns at ${width}px`).toBe(cols);
+    // Every tile the same width here, so ten tiles fill the rows exactly
+    expect(m.widths, "all tiles the same width below lg").toBe(1);
+  });
+}
+
+// --- Product screens on phones: readable crop, full screen in a dialog ---
+/*
+ * The screens are drawn on a fixed 960x600 canvas and scaled to fit. At 390px
+ * that scale is about 0.35, which rendered the smallest text at roughly 3px.
+ * Below `md` each screen now shows only its focus region, laid out as ordinary
+ * HTML at its authored sizes, with the whole screen a tap away in a dialog.
+ *
+ * This measures what the browser actually renders — computed font size times
+ * every transform scale on the way up — so a screen that regains a transform,
+ * or gains a text size below the floor, fails here.
+ */
+const MIN_SCREEN_TEXT = 11;
+
+/** Smallest rendered text inside an element, accounting for ancestor scaling. */
+const smallestRenderedText = (el: Element) => {
+  const scaleOf = (node: Element) => {
+    let scale = 1;
+    for (let n: Element | null = node; n; n = n.parentElement) {
+      const m = new DOMMatrixReadOnly(getComputedStyle(n).transform);
+      if (m.a && m.a !== 1) scale *= m.a;
+    }
+    return scale;
+  };
+  const scale = scaleOf(el);
+  let smallest = Infinity;
+  let worst = "";
+  for (const node of [el, ...el.querySelectorAll("*")]) {
+    // Only elements that actually paint text of their own
+    const text = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent?.trim());
+    if (!text) continue;
+    const box = node.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    const size = parseFloat(getComputedStyle(node).fontSize) * scale;
+    if (size < smallest) {
+      smallest = size;
+      worst = (node.textContent ?? "").trim().slice(0, 40);
+    }
+  }
+  return { smallest, worst, scale };
+};
+
+const SCREEN_ROUTES = ["/", ...MODULE_SLUGS.map((s) => `/platform/${s}`)];
+
+for (const route of SCREEN_ROUTES) {
+  test(`${route} @ 390px: every product screen's focus region is readable`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(BASE + route, { waitUntil: "networkidle" });
+
+    const results = await page.locator("figure .screen.crop [data-focus]").evaluateAll(
+      (els, probe) => els.map((el) => new Function("el", `return (${probe})(el)`)(el)),
+      smallestRenderedText.toString(),
+    );
+
+    expect(results.length, `${route}: no cropped screens found`).toBeGreaterThan(0);
+    for (const r of results) {
+      expect(
+        r.smallest,
+        `${route}: smallest rendered text is ${r.smallest.toFixed(1)}px (scale ${r.scale.toFixed(2)}) on "${r.worst}"`,
+      ).toBeGreaterThanOrEqual(MIN_SCREEN_TEXT);
+    }
+
+    // And the crop must not push the page sideways
+    await assertNoOverflow(page);
+  });
+}
+
+test("product screen dialog @ 390px: opens, traps focus, Escape closes and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + "/platform/forecourt-management", { waitUntil: "networkidle" });
+
+  const opener = page.getByRole("button", { name: /Tap to see the full screen/i }).first();
+  await expect(opener).toBeVisible();
+  await opener.click();
+
+  const dialog = page.locator("dialog[open]").first();
+  await expect(dialog).toBeVisible();
+  // showModal(), not the open attribute: only the modal form makes the rest inert
+  expect(await dialog.evaluate((d: HTMLDialogElement) => d.matches(":modal"))).toBe(true);
+
+  // The caption travels with it: the dialog is its own view of the same sample data
+  await expect(dialog.locator("[data-sample]")).toHaveText(/Sample data/);
+
+  // Focus is inside the dialog, and Tab keeps it there
+  expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
+  expect(
+    await dialog.evaluate((d) => d.contains(document.activeElement)),
+    "focus left the dialog while tabbing",
+  ).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+// --- Home page length ---
+/*
+ * The home page ran to about 25,800px at 390px and 15,600px at 1440px, which
+ * is far more than anyone scrolls. The budget is checked here so it cannot
+ * creep back up; the measured height is logged either way.
+ */
+for (const [width, budget] of [[390, 17_000], [1440, 13_500]] as const) {
+  test(`home page height @ ${width}px is under ${budget}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    // Lazy content below the fold has to be laid out before measuring
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 2000) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+      window.scrollTo(0, 0);
+    });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    console.log(`home @ ${width}px: ${height}px (budget ${budget}px)`);
+    expect(height, `home page is ${height}px at ${width}px`).toBeLessThan(budget);
+  });
 }
 
 // --- axe-core on every route, default viewport ---

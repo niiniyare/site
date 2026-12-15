@@ -14,7 +14,7 @@ import { mainNav, menuGroups } from "@/content/navigation";
 export function MobileMenu() {
   return (
     <nav aria-label="Menu" className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6 [scroll-padding-bottom:1rem] sm:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 [scroll-padding-bottom:1rem] sm:px-6">
         {mainNav.map((entry) => {
           if (!("menu" in entry))
             return (
@@ -38,7 +38,7 @@ export function MobileMenu() {
                   <ul>
                     {group.links.map(({ label, href, description, icon: Icon, status }) => (
                       <li key={label}>
-                        <NavAnchor href={href} className="flex items-center gap-3 rounded-md py-2.5 hover:bg-accent-soft">
+                        <NavAnchor href={href} className="flex min-h-11 items-center gap-3 rounded-md py-2.5 hover:bg-accent-soft">
                           {Icon && <Icon className="size-4 shrink-0 self-start mt-0.5 text-accent-text" aria-hidden />}
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
@@ -62,7 +62,7 @@ export function MobileMenu() {
           <ThemeToggle />
         </div>
       </div>
-      <div data-menu-bar className="flex shrink-0 gap-2.5 border-t border-line bg-surface px-2 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
+      <div data-menu-bar className="flex shrink-0 gap-2.5 border-t border-line bg-surface px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6">
         <ContactLink topic="sales" className={buttonClass("outline", "md", "flex-1")}>Contact</ContactLink>
         <DemoLink className={buttonClass("brand", "md", "flex-1")}>Book a demo</DemoLink>
       </div>

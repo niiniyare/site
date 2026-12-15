@@ -26,9 +26,9 @@ export default function PlatformPage() {
             <Eyebrow>The platform</Eyebrow>
             <h1 className={cn(headingClass, "mt-3")}>One record under the whole business, with a module for each part of it.</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-body sm:text-[1.0625rem]">
-              A sale at the counter updates stock, posts to the accounts and appears in reports from the
-              same record. Each module below says how far along it is, so nothing here is a promise
-              it cannot keep.
+              Awo is designed so that a sale at the counter updates stock, posts to the accounts and
+              appears in reports from the same record. Each module below says how far along it is, so
+              nothing here is a promise it cannot keep.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <DemoLink className={buttonClass("brand")}>Book a demo</DemoLink>
