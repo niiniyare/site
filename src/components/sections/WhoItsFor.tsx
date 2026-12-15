@@ -10,7 +10,7 @@ export function WhoItsFor() {
       <Backdrop tone="tint" />
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="who-for-title" eyebrow="Who Awo is for" title="Organisations with more than one moving part."
-          lead="Multi-department, multi-location, multi-activity and multi-subsidiary organisations, whether they sell products, manufacture goods, distribute inventory or provide services." />
+          lead="Multi-department, multi-location, multi-activity and multi-subsidiary organisations, whatever they sell, make, move or deliver." />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center">
           <div className="rounded-panel border border-line bg-surface p-6 shadow-card sm:p-10">

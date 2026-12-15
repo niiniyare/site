@@ -9,7 +9,7 @@ export function Principles() {
       <Backdrop tone="plain" />
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="principles-title" eyebrow="What guides the design" title="Accessible, practical, and built on data ownership."
-          lead="Three principles run through every part of the platform, from the counter to the group report." />
+          lead="From the counter to the group report." />
 
         <ul className="mt-12 grid gap-5 sm:grid-cols-3">
           {principles.map(({ icon: Icon, title, text }) => (

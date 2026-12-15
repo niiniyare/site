@@ -20,8 +20,8 @@ export function Pricing() {
             number that would not fit most businesses.
           </p>
           <p className="mt-3 max-w-lg text-sm leading-6 text-body">
-            Tiers describe scope, not finished software: the modules are in development or planned.
-            Each one&apos;s status is on <Link href="/platform" className="font-semibold text-accent-text underline">the platform page</Link>.
+            Tiers describe scope, not finished software. Every module&apos;s status is on{" "}
+            <Link href="/platform" className="font-semibold text-accent-text underline">the platform page</Link>.
           </p>
         </div>
 

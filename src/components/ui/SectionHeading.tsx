@@ -10,7 +10,13 @@ import { cn } from "@/lib/cn";
  * stays: 20px on phones, 24px from `sm`, 40px from `lg`.
  */
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-10";
-export const sectionSpacing = "py-20 sm:py-24 lg:py-28";
+/**
+ * Section padding. Cut from 80/96/112px: the home page ran to ~25,800px at
+ * 390px, and on a phone this padding alone accounted for a screenful of
+ * scrolling between every section. About a quarter less on phones, a seventh
+ * less from `sm`.
+ */
+export const sectionSpacing = "py-15 sm:py-20 lg:py-24";
 
 /** A short italic tagline-style accent line, not the old dot+uppercase eyebrow. */
 export function Eyebrow({ children, light, className }: { children: ReactNode; light?: boolean; className?: string }) {

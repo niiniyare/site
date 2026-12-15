@@ -68,7 +68,15 @@ export function Hero() {
         </div>
 
         <div className="relative lg:col-span-7">
-          <div className="pointer-events-none absolute -inset-10 -z-10 hidden lg:block">
+          {/*
+            The ribbon is given a box that is wider and much taller than the
+            window and is anchored to the window's left edge, so the tangle
+            sits in the gap beside the window and the line that resolves out
+            of it runs on past the bottom-right rather than being cut off.
+            It stays clear of the heading column, which is why it starts at a
+            negative offset only on the left and keeps away from the text.
+          */}
+          <div aria-hidden className="pointer-events-none absolute -top-8 -right-6 -bottom-28 -left-16 -z-10 hidden lg:block">
             <Ribbon variant="hero" />
           </div>
           <div key={current.id} className="animate-swap rounded-panel border border-line bg-surface p-1.5 shadow-frame sm:p-2.5">

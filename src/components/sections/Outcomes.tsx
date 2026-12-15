@@ -12,7 +12,7 @@ export function Outcomes() {
       <Backdrop tone="plain" />
       <div className={cn(container, sectionSpacing)}>
         <SectionHeading id="outcomes-title" eyebrow="Why Awo" title="What changes when the system is connected."
-          lead="Not a testimonial — a plain comparison of how these problems usually play out, against what one connected system changes." />
+          lead="Not a testimonial: a plain comparison with how these problems usually play out." />
 
         <div className="mt-12 overflow-hidden rounded-panel border border-line bg-surface shadow-card">
           <div className="grid border-b border-line sm:grid-cols-2">

@@ -51,19 +51,29 @@ export function Ribbon({ variant, className }: { variant: "hero" | "divider" | "
     );
   }
 
+  /*
+   * The motif read as a mistake before: `slice` cropped this composition to
+   * whatever box it was given, so all a visitor saw was a vertical sliver of
+   * coloured arcs cut off against the product window. It now uses `meet`, so
+   * the whole thing is always visible, and it is drawn for the job it does —
+   * tangled at the left, strands sweeping right and passing behind the
+   * window, resolving into one straight line that runs off the right edge.
+   * The line reaching the edge is what makes the occlusion read as deliberate.
+   */
   return (
-    <svg viewBox="0 0 900 420" className={cn("size-full", className)} aria-hidden preserveAspectRatio="xMidYMid slice">
-      <g fill="none" strokeWidth="14" strokeLinecap="round">
+    <svg viewBox="0 0 1000 520" className={cn("size-full", className)} aria-hidden preserveAspectRatio="xMidYMid meet">
+      <g fill="none" strokeWidth="15" strokeLinecap="round">
         <path className="animate-ribbon-draw" style={{ animationDelay: "0ms" }} pathLength={1} stroke={strokes.green}
-          d="M160 230 C90 210 70 130 140 95 C205 62 265 105 235 165 C212 208 170 225 160 230" />
+          d="M170 285 C95 262 72 176 148 138 C218 103 283 149 250 214 C226 260 181 279 170 285" />
         <path className="animate-ribbon-draw" style={{ animationDelay: "120ms" }} pathLength={1} stroke={strokes.orange}
-          d="M160 230 C150 160 170 105 210 90" />
+          d="M170 285 C158 208 180 148 224 131" />
         <path className="animate-ribbon-draw" style={{ animationDelay: "240ms" }} pathLength={1} stroke={strokes.red}
-          d="M160 230 C195 175 265 150 310 185 C348 213 338 262 295 270 C245 279 190 255 160 230" />
+          d="M170 285 C208 225 284 198 332 236 C373 266 362 319 316 328 C262 338 202 312 170 285" />
         <path className="animate-ribbon-draw" style={{ animationDelay: "360ms" }} pathLength={1} stroke={strokes.cyan}
-          d="M160 230 C230 238 300 268 320 320" />
+          d="M170 285 C248 296 318 330 352 386" />
+        {/* The one that resolves: it leaves the tangle, flattens, and exits the frame */}
         <path className="animate-ribbon-draw" style={{ animationDelay: "480ms" }} pathLength={1} stroke={strokes.royal}
-          d="M160 230 C340 272 560 272 880 236" />
+          d="M170 285 C360 356 620 404 1000 410" />
       </g>
     </svg>
   );

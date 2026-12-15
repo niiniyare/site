@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 export function ModulesGlance() {
   return (
     <section id="modules" data-anchor aria-labelledby="modules-title" className="on-dark bg-inverse-band text-inverse-muted">
-      <div className={cn(container, "py-16 sm:py-20")}>
+      <div className={cn(container, "py-12 sm:py-16")}>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-sm font-semibold italic text-inverse-accent">Modules at a glance</p>
